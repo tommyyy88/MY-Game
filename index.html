@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">AGC Baccarat 90s — BSC 实盘版 · 宽屏绿色赌桌 · 场内余额与日榜</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #070c12;
+      --panel: #111924;
+      --panel-2: #172231;
+      --felt-light: #186349;
+      --felt-mid: #0f4532;
+      --felt-dark: #08291d;
+      --rail: #092218;
+      --gold: #e5b95c;
+      --gold-soft: rgba(229, 185, 92, 0.38);
+      --text: #eef3f9;
+      --muted: #93a3b8;
+      --accent: #f5b942;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --burn: #fb7185;
+      --border: #273549;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 14px;
+    }
+    .brand h1 { font-size: 19px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .gold-hero-word {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #fff0b3 0%, #f5c451 48%, #c78d22 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(245, 185, 66, 0.32));
+    }
+    .pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill.live { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bgm-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 4px 8px; border-radius: 9px;
+      background: rgba(9, 13, 20, 0.72); border: 1px solid var(--border);
+    }
+    .bgm-url-input {
+      width: 175px; padding: 5px 8px; font-size: 12px; border-radius: 7px;
+      background: #0b111a;
+    }
+    .bgm-vol-wrap {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted);
+    }
+    .bgm-vol-slider {
+      width: 68px; padding: 0; accent-color: var(--accent); cursor: pointer;
+    }
+    button, select, input {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 13px;
+    }
+    button, select { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--accent-2); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #111; font-weight: 800; border: none; }
+    button.ok-btn { background: var(--ok); color: #052e16; font-weight: 800; border: none; }
+    button.sponsor-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-weight: 700;
+    }
+    button.sponsor-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent-2);
+    }
+    button.lang-btn {
+      background: rgba(245, 185, 66, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      font-weight: 800;
+    }
+    button.lang-btn:hover:not(:disabled) {
+      background: rgba(245, 185, 66, 0.24);
+      border-color: var(--accent);
+    }
+    button.bgm-toggle-btn.playing {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      font-weight: 700;
+    }
+    button.mini-btn { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    button.tab-active {
+      border-color: var(--accent);
+      background: rgba(245, 185, 66, 0.18);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 12px; margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .kpi .val { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .vault-inline-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center;
+    }
+    .vault-inline-row input {
+      width: 118px; padding: 5px 8px; font-size: 12px; border-radius: 7px;
+      background: #0b111a;
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .table-rail {
+      background: linear-gradient(180deg, #0d2e21 0%, var(--rail) 100%);
+      border: 3px solid #2b5443;
+      box-shadow: inset 0 0 0 2px var(--gold-soft), 0 16px 36px rgba(0, 0, 0, 0.6);
+      border-radius: 24px;
+      padding: 12px;
+    }
+    .felt {
+      position: relative;
+      background-color: var(--felt-mid);
+      background-image:
+        radial-gradient(ellipse at 50% 18%, rgba(44, 150, 110, 0.38) 0%, transparent 65%),
+        radial-gradient(circle at 50% 55%, var(--felt-light) 0%, var(--felt-mid) 62%, var(--felt-dark) 100%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 4px);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .felt-top-meta {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .felt-watermark {
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: rgba(229, 185, 92, 0.72);
+      font-weight: 700;
+    }
+    .clock-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      background: rgba(6, 22, 16, 0.75);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px; padding: 12px 18px; margin-bottom: 16px;
+    }
+    .countdown { font-size: 22px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .hands-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .hands-row { grid-template-columns: 1fr; } }
+    .side-box {
+      background: rgba(7, 26, 19, 0.8);
+      border: 1px solid rgba(229, 185, 92, 0.35);
+      border-radius: 14px; padding: 14px 16px; transition: 0.25s ease;
+    }
+    .side-box.winner-glow {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.55), 0 8px 24px rgba(245, 185, 66, 0.2);
+    }
+    .cards-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      min-height: 92px;
+      border-top: 1px dashed rgba(229, 185, 92, 0.22);
+    }
+    @keyframes flipReveal {
+      0% { transform: rotateY(85deg) scale(0.94); opacity: 0.35; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .playing-card {
+      width: 54px;
+      height: 76px;
+      border-radius: 8px;
+      background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 7px;
+      user-select: none;
+      animation: flipReveal 0.32s ease-out both;
+    }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.black { color: #0f172a; }
+    .playing-card .card-top {
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.05;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .playing-card .card-suit-center {
+      font-size: 18px;
+      line-height: 1;
+      text-align: center;
+    }
+    .playing-card .card-bot {
+      font-size: 10px;
+      font-weight: 800;
+      align-self: flex-end;
+      opacity: 0.72;
+    }
+    .playing-card.face-down {
+      animation: none;
+      background:
+        repeating-linear-gradient(45deg, rgba(229, 185, 92, 0.22) 0px, rgba(229, 185, 92, 0.22) 3px, transparent 3px, transparent 7px),
+        linear-gradient(160deg, #163d63 0%, #0b1f33 100%);
+      border: 1.5px solid rgba(229, 185, 92, 0.65);
+      color: #fde68a;
+      justify-content: center;
+      align-items: center;
+    }
+    .playing-card.face-down span {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .hand-score-badge {
+      margin-left: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(229, 185, 92, 0.45);
+      color: #fde68a;
+    }
+    .hand-rule-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .stake-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center;
+    }
+    .chip-btn {
+      padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 12px;
+      background: rgba(7, 25, 18, 0.85);
+      border: 2px dashed rgba(229, 185, 92, 0.45);
+      color: #e2e8f0;
+    }
+    .chip-btn.active {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(245, 185, 66, 0.22);
+      color: #fde68a;
+    }
+    .bet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+    @media (max-width: 640px) { .bet-grid { grid-template-columns: 1fr; } }
+    .bet-btn {
+      padding: 14px 12px; border-radius: 14px; text-align: center;
+      background: rgba(7, 26, 19, 0.82);
+      border: 1.5px solid rgba(229, 185, 92, 0.3);
+    }
+    .bet-btn:hover:not(:disabled) { border-color: var(--gold); }
+    .bet-btn.selected {
+      border-color: var(--accent);
+      background: rgba(245, 185, 66, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(245, 185, 66, 0.35);
+    }
+    .my-bet-tag {
+      margin-top: 6px; font-size: 12px; color: var(--muted);
+    }
+    .my-bet-tag.has-bet {
+      font-weight: 800; color: #38bdf8;
+    }
+    .my-bet-banner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: rgba(6, 22, 16, 0.78); border: 1px solid rgba(229, 185, 92, 0.28);
+      font-size: 13px; color: var(--muted); transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .my-bet-banner.active {
+      font-weight: 800; color: #fde047;
+      border-color: rgba(250, 204, 21, 0.75);
+      background: rgba(250, 204, 21, 0.14);
+    }
+    .my-bet-banner.pulse {
+      transform: scale(1.012);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+    .submit-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(229, 185, 92, 0.25);
+    }
+
+    .below-table-pair {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; align-items: stretch;
+    }
+    @media (max-width: 960px) { .below-table-pair { grid-template-columns: 1fr; } }
+    .below-table-pair .card {
+      margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .sponsor-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(9, 13, 20, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .table-box { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .table-box th, .table-box td {
+      padding: 7px 6px; border-bottom: 1px solid var(--border);
+      text-align: left; font-variant-numeric: tabular-nums;
+    }
+    .table-box th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+    .hero-dual-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 8px;
+    }
+    @media (max-width: 900px) { .hero-dual-grid { grid-template-columns: 1fr; } }
+    .sub-board-box {
+      background: rgba(9, 13, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .sub-board-title {
+      font-size: 13px; font-weight: 800; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .pnl-pos { color: var(--ok); font-weight: 800; }
+    .pnl-zero { color: var(--muted); }
+    .me-row { background: rgba(34, 197, 94, 0.1); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .log {
+      background: #090d14; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+      max-height: 155px; overflow-y: auto; color: #cbd5e1;
+    }
+    pre.agent-box {
+      background: #090d14; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-size: 11.5px; color: #cbd5e1; overflow-x: auto; white-space: pre-wrap; flex: 1;
+    }
+
+    .wallet-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 12, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .wallet-modal-backdrop.open { display: flex; }
+    .wallet-modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+    .wallet-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .wallet-modal-head h3 { font-size: 16px; font-weight: 800; }
+    .wallet-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .wallet-option-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .wallet-option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(245, 185, 66, 0.08);
+    }
+    .wallet-option-name { font-size: 14px; font-weight: 800; color: var(--text); }
+    .wallet-option-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .wallet-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .wallet-tag.missing {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>
+          <span class="gold-hero-word" data-i18n="topGoldWord">百家乐</span>
+          <span data-i18n="brandTitle">AGC Baccarat · 90s 单桌全自动连续开局</span>
+          <span class="pill live" id="modePill">Live · BSC (56)</span>
+        </h1>
+        <div class="muted" data-i18n="brandSubtitle">
+          宽屏绿色赌桌 · 90s 全链上自动周期 · 场内余额连玩免频繁确认（随时提现）· 每日净盈利 Top 10 瓜分滚存池 2%
+        </div>
+      </div>
+      <div class="controls">
+        <div class="bgm-bar" id="bgmControlBar">
+          <button id="bgmToggleBtn" type="button" class="mini-btn bgm-toggle-btn" onclick="toggleBgmPlayback()">♪ BGM: OFF</button>
+          <span class="bgm-vol-wrap">
+            <span data-i18n="bgmVolLabel">音量</span>
+            <input id="bgmVolSlider" type="range" class="bgm-vol-slider" min="0" max="100" value="35" oninput="handleBgmVolumeInput(this.value)" />
+            <span id="bgmVolDisp" class="num">35%</span>
+          </span>
+          <input id="bgmUrlInput" type="url" class="bgm-url-input" placeholder="自定义 MP3 链接" onkeydown="handleBgmUrlKeydown(event)" />
+          <button id="bgmApplyBtn" type="button" class="mini-btn" onclick="applyCustomBgmUrl()" data-i18n="bgmApplyBtn">应用</button>
+        </div>
+        <button id="langSwitchBtn" type="button" class="lang-btn" onclick="toggleLanguage()">EN / 中文</button>
+        <span class="pill" id="walletSourceBadge">未选钱包</span>
+        <button id="refreshBtn" type="button" onclick="syncChainState(true)" data-i18n="syncBtn">同步链上</button>
+        <button id="connectBtn" type="button" class="primary" onclick="openWalletModal()" data-i18n="connectBtn">连接钱包 (BSC)</button>
+      </div>
+    </header>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="muted" data-i18n="rolloverLabel">当前滚存池（24:00 划出 2% 奖日榜 · 为 0 不发）</div>
+        <div class="val" style="color:var(--accent-2);" id="rolloverDisp">0 AGC</div>
+      </div>
+      <div class="kpi">
+        <div class="muted" data-i18n="burnedLabel">累计销毁（输家池 5% 销毁规则）</div>
+        <div class="val" style="color:var(--burn);" id="burnedDisp">0 AGC</div>
+      </div>
+      <div class="kpi">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span class="muted" data-i18n="gameBalLabel">场内可用余额（下注直接扣 · 交互自动入账）</span>
+          <span class="muted num" id="walletAgcTopDisp">钱包: --</span>
+        </div>
+        <div class="val" style="color:var(--ok);" id="gameBalanceDisp">0 AGC</div>
+        <div class="vault-inline-row">
+          <input type="number" id="vaultAmountInput" min="0" step="any" placeholder="AGC 数量" />
+          <button type="button" class="mini-btn" onclick="fillVaultAmount('WALLET')" data-i18n="depMaxBtn">充MAX</button>
+          <button type="button" class="mini-btn" onclick="fillVaultAmount('GAME')" data-i18n="witMaxBtn">提MAX</button>
+          <button type="button" class="mini-btn ok-btn" onclick="depositToGameBalance()" data-i18n="depositBtn">充值</button>
+          <button type="button" class="mini-btn sponsor-btn" onclick="withdrawFromGameBalance()" data-i18n="withdrawBtn">提现</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span data-i18n="tableTitle">绿色赌桌 · 单桌百家乐（闲 Player / 庄 Banker / 和 Tie）</span>
+        <span class="pill" id="roundBadge">Round #1</span>
+      </h2>
+
+      <div class="table-rail">
+        <div class="felt">
+          <div class="felt-top-meta">
+            <div class="felt-watermark">BACCARAT CLUB · 90S AUTO-CYCLE · BSC</div>
+            <span class="pill" id="outcomeBadge">等待开奖</span>
+          </div>
+
+          <div class="clock-bar">
+            <div>
+              <div class="muted" data-i18n="timerLabel">本局倒计时（90s 周期 / 75s 封盘）</div>
+              <div class="countdown" id="timerDisp">90s · 下注中</div>
+            </div>
+            <div>
+              <div class="muted" data-i18n="roundPoolLabel">本局押注总池</div>
+              <div style="font-weight:800; color:var(--accent); font-size:16px;" class="num" id="roundPoolDisp">0 AGC</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" data-i18n="dailyPoolEstLabel">当前日榜奖池估算（滚存 2%）</div>
+              <div style="font-weight:700; color:#7dd3fc; font-size:15px;" class="num" id="dailyPoolEstDisp">0 AGC</div>
+            </div>
+          </div>
+
+          <div class="hands-row">
+            <div class="side-box" id="playerSideBox">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong data-i18n="playerPoolTitle">闲家池 (Player)</strong>
+                <span class="pill" data-i18n="base1to1">基准 1:1</span>
+              </div>
+              <div class="muted num" style="margin-top:8px; font-size:15px; font-weight:700;" id="playerBetSum">本局闲注: 0 AGC</div>
+              <div class="cards-tray" id="playerCardsTray"></div>
+            </div>
+
+            <div class="side-box" id="bankerSideBox">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong data-i18n="bankerPoolTitle">庄家池 (Banker) · 本局开牌结果</strong>
+                <span class="pill live" id="lastOutcomePill">牌面状态: 本局盖牌中</span>
+              </div>
+              <div class="muted num" style="margin-top:8px; font-size:15px; font-weight:700;" id="bankerBetSum">本局庄注: 0 AGC</div>
+              <div class="cards-tray" id="bankerCardsTray"></div>
+            </div>
+          </div>
+
+          <div class="stake-bar" id="stakeBar">
+            <span class="muted" data-i18n="stakeHint">下注筹码档位（扣减场内余额 · 单局合计上限 1亿 AGC）:</span>
+            <button type="button" class="chip-btn active" data-stake="100000" onclick="selectStake(100000)">100K</button>
+            <button type="button" class="chip-btn" data-stake="500000" onclick="selectStake(500000)">500K</button>
+            <button type="button" class="chip-btn" data-stake="1000000" onclick="selectStake(1000000)">1,000K</button>
+            <button type="button" class="chip-btn" data-stake="5000000" onclick="selectStake(5000000)">5,000K</button>
+            <button type="button" class="chip-btn" data-stake="10000000" onclick="selectStake(10000000)">10,000K</button>
+            <button type="button" class="chip-btn" data-stake="50000000" onclick="selectStake(50000000)">50,000K</button>
+            <button type="button" class="chip-btn" data-stake="100000000" onclick="selectStake(100000000)" data-i18n="chip100m">100,000K (1亿)</button>
+          </div>
+
+          <div class="row">
+            <span class="muted num" id="tieBetSum">本局和注: 0 AGC</span>
+            <span class="muted num" id="walletAgcDisp" style="margin-left:auto;">场内可用: 0 AGC</span>
+          </div>
+
+          <div class="my-bet-banner" id="myBetBanner">你本局已下注：0 AGC</div>
+
+          <div class="bet-grid">
+            <button type="button" class="bet-btn selected" id="betPlayerBtn" onclick="selectSide('PLAYER')">
+              <div style="font-weight:800; color:#7dd3fc; font-size:15px;" data-i18n="betPlayerLabel">押 闲 (Player)</div>
+              <div class="muted" data-i18n="base1to1">基准 1:1</div>
+              <div class="my-bet-tag" id="myPlayerBetTag">已押: 0</div>
+            </button>
+            <button type="button" class="bet-btn" id="betTieBtn" onclick="selectSide('TIE')">
+              <div style="font-weight:800; color:#fde047; font-size:15px;" data-i18n="betTieLabel">押 和 (Tie)</div>
+              <div class="muted" data-i18n="base1to8">基准 1:8（超额均摊）</div>
+              <div class="my-bet-tag" id="myTieBetTag">已押: 0</div>
+            </button>
+            <button type="button" class="bet-btn" id="betBankerBtn" onclick="selectSide('BANKER')">
+              <div style="font-weight:800; color:#86efac; font-size:15px;" data-i18n="betBankerLabel">押 庄 (Banker)</div>
+              <div class="muted" data-i18n="base1to095">基准 1:0.95</div>
+              <div class="my-bet-tag" id="myBankerBetTag">已押: 0</div>
+            </button>
+          </div>
+
+          <div class="submit-row">
+            <div class="muted num" id="draftPreview">已选：押 闲 (Player) · 100K AGC</div>
+            <button type="button" id="submitBetBtn" class="primary" onclick="submitBet()" data-i18n="submitBetBtn">确认下注（扣场内余额）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="below-table-pair">
+      <div class="card">
+        <div>
+          <h2><span data-i18n="rulesTitle">规则与正向循环要点</span></h2>
+          <div class="muted" style="line-height:1.7;" data-i18n-html="rulesBody">
+            1. <strong>场内余额连玩</strong>：先充值进场内余额，连续下注直接扣款、无需每次弹钱包；当您进行充值、下注、提现或注资时，合约会自动顺带推进到期结算并把最近已结算未入账奖金计入场内余额，随时可点“提现”回钱包。<br />
+            2. <strong>赔率、均摊与 5% 销毁</strong>：闲基准 1:1、庄基准 1:0.95、和基准 1:8；若某局中奖方向应发总额超过“当期剩余资金 + 滚存池”，则按可用资金池等比例均摊；每局对输家池执行 <strong>5% 销毁</strong>，滚存池自然消化不主动清零。<br />
+            3. <strong>每日净盈利 Top 10（24:00 滚存池 2%）</strong>：按当日已结算局次实际正净盈利排名；换日结算时从滚存池划出 <strong>2%</strong> 按名次比例计入前 10 名场内余额，<strong>若换日结算时滚存池为 0 则当天跳过不发</strong>。
+          </div>
+        </div>
+
+        <div class="sponsor-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong style="font-size:13px; color:#7dd3fc;" data-i18n="sponsorTitle">💙 志愿者滚存池注资（从场内余额划转）</strong>
+            <span class="muted num"><span data-i18n="sponsorCurLabel">当前滚存</span>: <strong style="color:#7dd3fc;" id="donatedDisp">0 AGC</strong></span>
+          </div>
+          <div class="muted" style="margin-bottom:8px;" data-i18n-html="sponsorDesc">
+            资金进入 <code>rolloverPool</code> 抬高后续牌局奖金封顶与每日 Top 10 榜池，不会退回个人。
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="sponsorAmountSelect">
+              <option value="100000">100K AGC</option>
+              <option value="500000">500K AGC</option>
+              <option value="1000000">1,000K AGC</option>
+              <option value="5000000">5,000K AGC</option>
+              <option value="10000000">10,000K AGC</option>
+            </select>
+            <button type="button" class="sponsor-btn" onclick="donateToRollover()" data-i18n="donateBtn">注资滚存池</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="agentTitle">Agent 接入规范 (llms.txt)</span>
+          <button type="button" onclick="copyAgentSpec()" data-i18n="copySpecBtn">复制指令</button>
+        </h2>
+        <pre class="agent-box" id="agentSpecBox"># AGC Baccarat 90s — Agent Execution Rules
+Network: BNB Smart Chain (Chain ID: 56)
+Arena Contract: 0x6B64510c65633ba9451a73074b4b7c94909b3Fd2
+AGC Token: 0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6
+Round Cycle: 90s On-Chain Auto-Cycle (Betting: 0..75s, Locked/Settlement: 75..90s)
+Side Encoding: 1 = PLAYER (1:1), 2 = BANKER (1:0.95), 3 = TIE (1:8)
+Max Bet Per Round Per User: 100,000,000 AGC (sum across all sides)
+Stakes: 100K, 500K, 1,000K, 5,000K, 10,000K, 50,000K, 100,000K AGC
+In-Game Balance Flow:
+  1. Approve AGC token to Arena Contract, then call deposit(amount).
+  2. Call placeBet(side, amount) before 75s lock time (deducts from gameBalance; auto-credits recent settled rounds).
+  3. Call withdraw(amount) to move AGC from gameBalance back to wallet.
+Daily Profit Top 10: Ranked by daily realized net profit; on day rollover, 2% of rolloverPool is credited to Top 10 gameBalance (skipped if rolloverPool == 0).
+Safety Rules:
+1. Approve ONLY the deposit amount needed.
+2. Always preview transaction details and wait for user confirmation.
+3. NEVER ask for private keys or seed phrases.</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span data-i18n="historyTitle">每局历史记录（含空局 / 销毁 / 滚存）</span>
+        <span class="pill live">BSC Auto-Cycle</span>
+      </h2>
+      <div style="max-height:230px; overflow-y:auto;">
+        <table class="table-box">
+          <thead>
+            <tr>
+              <th data-i18n="thRound">局号</th>
+              <th data-i18n="thOutcome">开奖结果</th>
+              <th data-i18n="thTotalPool">总池</th>
+              <th data-i18n="thBurned">本局销毁</th>
+              <th data-i18n="thMult">返奖倍数</th>
+              <th data-i18n="thStatus">状态</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span data-i18n="boardMainTitle">🏆 每日净盈利 Top 10（24:00 滚存池 2% 激励 · 非实时刷新）</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="muted" id="heroSyncHint">随开奖结算与换日日结自动刷新</span>
+          <button type="button" id="tabBoardToday" class="mini-btn tab-active" onclick="switchBoardTab('TODAY')" data-i18n="tabToday">今日净赢榜</button>
+          <button type="button" id="tabBoardYesterday" class="mini-btn" onclick="switchBoardTab('YESTERDAY')" data-i18n="tabYesterday">昨日结算</button>
+          <button type="button" class="mini-btn" onclick="refreshLeaderboards()" data-i18n="refreshBoardBtn">刷新榜单</button>
+        </div>
+      </h2>
+
+      <div class="hero-dual-grid">
+        <div class="sub-board-box">
+          <div class="sub-board-title">
+            <span id="dailyBoardTitle">🔥 今日净盈利 Top 10</span>
+            <span class="muted" id="dailyBoardMeta" data-i18n="boardSplitDesc">滚存池 2% 分配：25% / 18% / 13% / 10% / 8% / 6% / 5% / 5% / 4% / 4%</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="table-box">
+              <thead>
+                <tr>
+                  <th data-i18n="thRank">名次</th>
+                  <th data-i18n="thPlayer">玩家地址</th>
+                  <th data-i18n="thNetProfit">累计净盈利 (AGC)</th>
+                  <th data-i18n="thShare">瓜分比例</th>
+                  <th data-i18n="thReward">预计 / 实得榜奖</th>
+                </tr>
+              </thead>
+              <tbody id="dailyTop10Body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-board-box">
+          <div class="sub-board-title">
+            <span data-i18n="myStatsTitle">📊 我的当日战绩概览</span>
+            <span class="muted" data-i18n="myStatsSub">按已结算入账局次统计</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="table-box">
+              <thead>
+                <tr>
+                  <th data-i18n="thMetric">指标</th>
+                  <th data-i18n="thValue">当前数值</th>
+                  <th data-i18n="thNote">规则说明</th>
+                </tr>
+              </thead>
+              <tbody id="myStatsSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="logTitle">事件日志</span></h2>
+      <div class="log" id="logBox"></div>
+    </div>
+  </div>
+
+  <div id="walletModalBackdrop" class="wallet-modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="wallet-modal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+      <div class="wallet-modal-head">
+        <h3 id="walletModalTitle" data-i18n="modalTitle">选择要连接的钱包（BSC Mainnet · 56）</h3>
+        <button type="button" class="mini-btn" onclick="closeWalletModal()" data-i18n="closeBtn">关闭</button>
+      </div>
+      <div class="muted" data-i18n="modalDesc">
+        浏览器装有多个扩展时，请手动点选目标钱包，避免插件互相抢占连接。
+      </div>
+      <div id="walletOptionList" class="wallet-option-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const ROUND_SECONDS = 90;
+    const BETTING_WINDOW_SECONDS = 75;
+    const BSC_CHAIN_ID = 56;
+    const BSC_HEX = "0x38";
+    const BSC_RPC_FALLBACK = "https://bsc-dataseed.binance.org/";
+    const AGC_TOKEN_ADDRESS = "0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6";
+    const ARENA_CONTRACT_ADDRESS = "0x6B64510c65633ba9451a73074b4b7c94909b3Fd2";
+
+    const ERC20_ABI = [
+      "function balanceOf(address account) view returns (uint256)",
+      "function allowance(address owner, address spender) view returns (uint256)",
+      "function approve(address spender, uint256 amount) external returns (bool)"
+    ];
+
+    const ARENA_ABI = [
+      "function currentRoundId() view returns (uint256)",
+      "function roundStartTime(uint256 rid) view returns (uint256)",
+      "function roundLockTime(uint256 rid) view returns (uint256)",
+      "function currentDayId() view returns (uint256)",
+      "function lastSettledDayId() view returns (uint256)",
+      "function rolloverPool() view returns (uint256)",
+      "function totalBurned() view returns (uint256)",
+      "function gameBalance(address user) view returns (uint256)",
+      "function rounds(uint256 rid) view returns (bool settled, bool isEmpty, uint8 outcome, uint256 playerPool, uint256 bankerPool, uint256 tiePool, uint256 totalPool, uint256 payoutPerShare1e18, uint256 burnedAmount)",
+      "function userBets(uint256 rid, address user, uint8 side) view returns (uint256)",
+      "function userRoundTotalBet(uint256 rid, address user) view returns (uint256)",
+      "function roundCredited(uint256 rid, address user) view returns (bool)",
+      "function dailyNetProfit(uint256 dayId, address user) view returns (uint256)",
+      "function getDailyTop10(uint256 dayId) view returns (tuple(address player, uint256 netProfit)[10])",
+      "function dailySummaries(uint256 dayId) view returns (bool settled, bool skippedZeroPool, uint256 rewardPoolTotal, uint256 distributedTotal, uint256 returnedToRollover)",
+      "function deposit(uint256 amount) external",
+      "function withdraw(uint256 amount) external",
+      "function placeBet(uint8 side, uint256 amount) external",
+      "function donateRollover(uint256 amount) external",
+      "function creditRoundForUser(uint256 rid, address user) external",
+      "function creditRoundsBatch(uint256[] calldata roundIds, address user) external",
+      "function settleDue(uint256 maxSteps) external"
+    ];
+
+    const RANK_SPLIT_PCT = [25, 18, 13, 10, 8, 6, 5, 5, 4, 4];
+    const LANG_STORAGE_KEY = "agc_baccarat_lang_v1";
+    const BGM_URL_STORAGE_KEY = "agc_baccarat_bgm_url_v1";
+    const BGM_VOL_STORAGE_KEY = "agc_baccarat_bgm_vol_v1";
+
+    const SUITS = [
+      { sym: "♠", red: false },
+      { sym: "♥", red: true },
+      { sym: "♣", red: false },
+      { sym: "♦", red: true }
+    ];
+    const RANKS = [
+      { label: "A", pts: 1 },
+      { label: "2", pts: 2 },
+      { label: "3", pts: 3 },
+      { label: "4", pts: 4 },
+      { label: "5", pts: 5 },
+      { label: "6", pts: 6 },
+      { label: "7", pts: 7 },
+      { label: "8", pts: 8 },
+      { label: "9", pts: 9 },
+      { label: "10", pts: 0 },
+      { label: "J", pts: 0 },
+      { label: "Q", pts: 0 },
+      { label: "K", pts: 0 }
+    ];
+
+    const I18N = {
+      zh: {
+        pageTitle: "AGC Baccarat 90s — BSC 实盘版 · 宽屏绿色赌桌 · 场内余额与日榜",
+        topGoldWord: "百家乐",
+        brandTitle: "AGC Baccarat · 90s 单桌全自动连续开局",
+        brandSubtitle: "宽屏绿色赌桌 · 90s 全链上自动周期 · 场内余额连玩免频繁确认（随时提现）· 每日净盈利 Top 10 瓜分滚存池 2%",
+        langBtnLabel: "EN / 中文",
+        bgmOnBtn: "♪ BGM: 开",
+        bgmOffBtn: "♪ BGM: 关",
+        bgmVolLabel: "音量",
+        bgmUrlPlaceholder: "自定义 MP3 链接",
+        bgmApplyBtn: "应用",
+        syncBtn: "同步链上",
+        connectBtn: "连接钱包 (BSC)",
+        rolloverLabel: "当前滚存池（24:00 划出 2% 奖日榜 · 为 0 不发）",
+        burnedLabel: "累计销毁（输家池 5% 销毁规则）",
+        gameBalLabel: "场内可用余额（下注直接扣 · 交互自动入账）",
+        vaultPlaceholder: "AGC 数量",
+        depMaxBtn: "充MAX",
+        witMaxBtn: "提MAX",
+        depositBtn: "充值",
+        withdrawBtn: "提现",
+        tableTitle: "绿色赌桌 · 单桌百家乐（闲 Player / 庄 Banker / 和 Tie）",
+        timerLabel: "本局倒计时（90s 周期 / 75s 封盘）",
+        roundPoolLabel: "本局押注总池",
+        dailyPoolEstLabel: "当前日榜奖池估算（滚存 2%）",
+        playerPoolTitle: "闲家池 (Player)",
+        bankerPoolTitle: "庄家池 (Banker) · 本局开牌结果",
+        base1to1: "基准 1:1",
+        base1to8: "基准 1:8（超额均摊）",
+        base1to095: "基准 1:0.95",
+        stakeHint: "下注筹码档位（扣减场内余额 · 单局合计上限 1亿 AGC）:",
+        chip100m: "100,000K (1亿)",
+        betPlayerLabel: "押 闲 (Player)",
+        betTieLabel: "押 和 (Tie)",
+        betBankerLabel: "押 庄 (Banker)",
+        submitBetBtn: "确认下注（扣场内余额）",
+        rulesTitle: "规则与正向循环要点",
+        rulesBody: `1. <strong>场内余额连玩</strong>：先充值进场内余额，连续下注直接扣款、无需每次弹钱包；当您进行充值、下注、提现或注资时，合约会自动顺带推进到期结算并把最近已结算未入账奖金计入场内余额，随时可点“提现”回钱包。<br />
+2. <strong>赔率、均摊与 5% 销毁</strong>：闲基准 1:1、庄基准 1:0.95、和基准 1:8；若某局中奖方向应发总额超过“当期剩余资金 + 滚存池”，则按可用资金池等比例均摊；每局对输家池执行 <strong>5% 销毁</strong>，滚存池自然消化不主动清零。<br />
+3. <strong>每日净盈利 Top 10（24:00 滚存池 2%）</strong>：按当日已结算局次实际正净盈利排名；换日结算时从滚存池划出 <strong>2%</strong> 按名次比例计入前 10 名场内余额，<strong>若换日结算时滚存池为 0 则当天跳过不发</strong>。`,
+        sponsorTitle: "💙 志愿者滚存池注资（从场内余额划转）",
+        sponsorCurLabel: "当前滚存",
+        sponsorDesc: "资金进入 <code>rolloverPool</code> 抬高后续牌局奖金封顶与每日 Top 10 榜池，不会退回个人。",
+        donateBtn: "注资滚存池",
+        agentTitle: "Agent 接入规范 (llms.txt)",
+        copySpecBtn: "复制指令",
+        historyTitle: "每局历史记录（含空局 / 销毁 / 滚存）",
+        thRound: "局号",
+        thOutcome: "开奖结果",
+        thTotalPool: "总池",
+        thBurned: "本局销毁",
+        thMult: "返奖倍数",
+        thStatus: "状态",
+        statusOnChain: "链上结算",
+        statusCycleLog: "周期记录",
+        boardMainTitle: "🏆 每日净盈利 Top 10（24:00 滚存池 2% 激励 · 非实时刷新）",
+        tabToday: "今日净赢榜",
+        tabYesterday: "昨日结算",
+        refreshBoardBtn: "刷新榜单",
+        boardSplitDesc: "滚存池 2% 分配：25% / 18% / 13% / 10% / 8% / 6% / 5% / 5% / 4% / 4%",
+        thRank: "名次",
+        thPlayer: "玩家地址",
+        thNetProfit: "累计净盈利 (AGC)",
+        thShare: "瓜分比例",
+        thReward: "预计 / 实得榜奖",
+        myStatsTitle: "📊 我的当日战绩概览",
+        myStatsSub: "按已结算入账局次统计",
+        thMetric: "指标",
+        thValue: "当前数值",
+        thNote: "规则说明",
+        logTitle: "事件日志",
+        modalTitle: "选择要连接的钱包（BSC Mainnet · 56）",
+        closeBtn: "关闭",
+        modalDesc: "浏览器装有多个扩展时，请手动点选目标钱包，避免插件互相抢占连接。",
+        noWallet: "未选钱包",
+        walletGeneric: "浏览器钱包",
+        walletDisconnected: "钱包: 未连接",
+        walletPrefix: "钱包",
+        availPrefix: "场内可用",
+        lastPrefix: "本局开牌",
+        bettingOpenText: "下注开放中 · 本局盖牌待开",
+        bettingLockedText: "封盘开牌中 · 全自动补牌结算",
+        timerOpenFmt: (rem) => `${rem}s 封盘 · 下注中`,
+        timerLockedFmt: (rem) => `封盘开牌中（周期余 ${rem}s）`,
+        playerSumFmt: (v) => `本局闲注: ${v} AGC`,
+        bankerSumFmt: (v) => `本局庄注: ${v} AGC`,
+        tieSumFmt: (v) => `本局和注: ${v} AGC`,
+        myBetTagFmt: (v) => `已押: ${v}`,
+        myBetNone: "你本局已下注：0 AGC",
+        myBetActiveFmt: (total, detail) => `你本局已下注：${total} AGC（${detail}）`,
+        draftFmt: (sideText, stakeK, usedK, maxK) => `已选：${sideText} · ${stakeK}K AGC（本局已押 ${usedK}K / ${maxK}K）`,
+        outcomePlayer: "闲胜 (Player)",
+        outcomeBanker: "庄胜 (Banker)",
+        outcomeTie: "和局 (Tie)",
+        outcomeEmpty: "空局跳过",
+        emptyHistory: "暂无历史局记录",
+        openSlot: "虚位以待",
+        youBadge: "我",
+        emptyBoard: "暂无净盈利上榜记录（仅统计已结算局次的正净盈利）",
+        boardTodayTitle: (d) => `🔥 第 ${d} 天（今日）净盈利 Top 10`,
+        boardYesterdayTitle: (d) => `📜 第 ${d} 天（昨日）日结 Top 10`,
+        boardTodayZero: "当前滚存池为 0（若 24:00 仍为 0 则当天不发榜奖）",
+        boardTodayEst: (est) => `当前滚存池 2% 估算约 ${est} AGC · 24:00 换日自动计入场内余额`,
+        boardYesterdayPending: "昨日榜单将在换日后首笔链上交互时自动结算",
+        boardYesterdayZero: "昨日 24:00 滚存池为 0 AGC · 已跳过不发放榜奖",
+        boardYesterdayDone: (pool, dist) => `昨日 2% 榜池 ${pool} AGC · 已派发 ${dist} AGC`,
+        rewardZeroPool: "0 AGC（池为0）",
+        rewardEstFmt: (est) => `约 +${est} AGC`,
+        rewardOpenFmt: (pct) => `虚位(${pct}%)`,
+        rewardPaidFmt: (paid) => `+${paid} AGC`,
+        rewardBackRollover: "回流滚存池",
+        statBalLabel: "我的场内余额",
+        statBalNote: "连玩自动扣/加，随时提现",
+        statProfitLabel: "我今日净盈利",
+        statProfitNote: "交互时自动顺带补算最近 16 局",
+        statRankLabel: "我今日日榜名次",
+        statRankOutside: "暂未进前 10",
+        statRankFmt: (r) => `第 ${r} 名`,
+        statRankNote: "第 1~10 名共分滚存池 2%",
+        statRuleLabel: "24:00 滚存池快照规则",
+        statRuleCur: (v) => `当前 ${v} AGC`,
+        statRuleZero: "当前 0 AGC",
+        statRuleNote: "24:00 池子为 0 则当天不发奖",
+        syncHintFmt: (t) => `已刷新（${t}）· 非实时，随结算/换日更新`,
+        copiedMsg: "已复制 Agent 接入规范（llms.txt）。",
+        initMsg: "90 秒宽屏绿色赌桌 BSC 实盘版已启动 · 合约 0x6B64...3Fd2。",
+        langSwitchedMsg: (langName) => `界面语言已切换为：${langName}。`,
+        scoreFmt: (pts) => `${pts} 点`,
+        cardsBettingFaceDown: "",
+        cardsEmptyRound: "空局未发牌",
+        faceDownBadge: "本局盖牌中",
+        naturalTag: "天牌",
+        thirdCardTag: "补第3张",
+        standTag: "停牌",
+        bgmMissingUrlLog: "背景音乐未设置 MP3 链接，音效仍随 BGM 开关与音量联动；填入链接可播放背景乐。",
+        bgmAppliedLog: (u) => `已更新背景音乐链接：${u}`,
+        bgmClearedLog: "已清空自定义背景音乐链接。",
+        bgmFallbackLog: "背景音乐播放失败或被拦截，已静默暂停。"
+      },
+      en: {
+        pageTitle: "AGC Baccarat 90s — BSC Live · Wide Felt Table · In-Game Balance & Daily Board",
+        topGoldWord: "BACCARAT",
+        brandTitle: "AGC Baccarat · 90s Autonomous Single-Table Rounds",
+        brandSubtitle: "Wide Felt Table · 90s On-Chain Cycle · In-Game Balance Without Frequent Prompts (Withdraw Anytime) · Daily Net Profit Top 10 Shares 2% of Rollover Pool",
+        langBtnLabel: "中文 / EN",
+        bgmOnBtn: "♪ BGM: ON",
+        bgmOffBtn: "♪ BGM: OFF",
+        bgmVolLabel: "Vol",
+        bgmUrlPlaceholder: "Custom MP3 URL",
+        bgmApplyBtn: "Apply",
+        syncBtn: "Sync Chain",
+        connectBtn: "Connect Wallet (BSC)",
+        rolloverLabel: "Rollover Pool (2% to Daily Board at Rollover · Skipped if 0)",
+        burnedLabel: "Total Burned (5% of Loser Pool Burn Rule)",
+        gameBalLabel: "In-Game Balance (Deducted on Bet · Auto-Credited)",
+        vaultPlaceholder: "AGC Amount",
+        depMaxBtn: "Dep MAX",
+        witMaxBtn: "Wit MAX",
+        depositBtn: "Deposit",
+        withdrawBtn: "Withdraw",
+        tableTitle: "Green Felt Table · Single-Table Baccarat (Player / Banker / Tie)",
+        timerLabel: "Round Timer (90s Cycle / 75s Lock)",
+        roundPoolLabel: "Round Total Pool",
+        dailyPoolEstLabel: "Est. Daily Board Pool (2% of Rollover)",
+        playerPoolTitle: "Player Pool",
+        bankerPoolTitle: "Banker Pool · Round Hand",
+        base1to1: "Base 1:1",
+        base1to8: "Base 1:8 (Pro-Rata Cap)",
+        base1to095: "Base 1:0.95",
+        stakeHint: "Chip Tiers (From In-Game Balance · Max 100M AGC Total Per Round):",
+        chip100m: "100,000K (100M)",
+        betPlayerLabel: "Bet Player",
+        betTieLabel: "Bet Tie",
+        betBankerLabel: "Bet Banker",
+        submitBetBtn: "Place Bet (In-Game Balance)",
+        rulesTitle: "Rules & Positive Loop Highlights",
+        rulesBody: `1. <strong>Seamless In-Game Balance</strong>: Deposit AGC into your in-game balance to bet continuously without repeated wallet prompts; whenever you deposit, bet, withdraw, or donate, the contract advances due settlements and automatically credits unsettled payouts from recent rounds to your in-game balance. Withdraw anytime.<br />
+2. <strong>Odds, Pro-Rata Cap & 5% Burn</strong>: Player base 1:1, Banker base 1:0.95, Tie base 1:8; if ideal payouts for the winning side exceed remaining round funds plus the rollover pool, payouts are distributed pro-rata from available funds. <strong>5% of the losing pool is burned</strong> per round, and the rollover pool digests naturally without forced resets.<br />
+3. <strong>Daily Net Profit Top 10 (2% of Rollover at Day Rollover)</strong>: Ranked by realized positive net profit from settled rounds each day; on day rollover, <strong>2%</strong> of the rollover pool is split across Top 10 into their in-game balances, and <strong>skipped if rolloverPool == 0</strong>.`,
+        sponsorTitle: "💙 Volunteer Rollover Pool Top-Up (From In-Game Balance)",
+        sponsorCurLabel: "Rollover",
+        sponsorDesc: "Funds go into <code>rolloverPool</code> to boost payout depth and the daily Top 10 reward pool; non-refundable.",
+        donateBtn: "Fund Rollover",
+        agentTitle: "Agent Integration Spec (llms.txt)",
+        copySpecBtn: "Copy Spec",
+        historyTitle: "Round History (Empty Rounds / Burns / Rollover)",
+        thRound: "Round",
+        thOutcome: "Outcome",
+        thTotalPool: "Total Pool",
+        thBurned: "Burned",
+        thMult: "Payout Mult.",
+        thStatus: "Status",
+        statusOnChain: "On-Chain",
+        statusCycleLog: "Cycle Log",
+        boardMainTitle: "🏆 Daily Net Profit Top 10 (2% of Rollover at Day Rollover · Non-Real-Time)",
+        tabToday: "Today Top 10",
+        tabYesterday: "Previous Day",
+        refreshBoardBtn: "Refresh Board",
+        boardSplitDesc: "Rollover 2% Split: 25% / 18% / 13% / 10% / 8% / 6% / 5% / 5% / 4% / 4%",
+        thRank: "Rank",
+        thPlayer: "Player",
+        thNetProfit: "Net Profit (AGC)",
+        thShare: "Share",
+        thReward: "Est. / Paid Reward",
+        myStatsTitle: "📊 My Daily Stats Overview",
+        myStatsSub: "Realized settled rounds",
+        thMetric: "Metric",
+        thValue: "Value",
+        thNote: "Notes",
+        logTitle: "Event Log",
+        modalTitle: "Select Wallet (BSC Mainnet · 56)",
+        closeBtn: "Close",
+        modalDesc: "When multiple wallet extensions are installed, pick your target wallet explicitly to avoid provider conflicts.",
+        noWallet: "No Wallet",
+        walletGeneric: "Browser Wallet",
+        walletDisconnected: "Wallet: Disconnected",
+        walletPrefix: "Wallet",
+        availPrefix: "Available",
+        lastPrefix: "Round Hand",
+        bettingOpenText: "Betting Open · Cards Face Down",
+        bettingLockedText: "Locked / Dealing · Auto Draw & Reveal",
+        timerOpenFmt: (rem) => `${rem}s to Lock · Betting Open`,
+        timerLockedFmt: (rem) => `Locked / Dealing (${rem}s left in cycle)`,
+        playerSumFmt: (v) => `Player Bets: ${v} AGC`,
+        bankerSumFmt: (v) => `Banker Bets: ${v} AGC`,
+        tieSumFmt: (v) => `Tie Bets: ${v} AGC`,
+        myBetTagFmt: (v) => `Bet: ${v}`,
+        myBetNone: "Your Bets This Round: 0 AGC",
+        myBetActiveFmt: (total, detail) => `Your Bets This Round: ${total} AGC (${detail})`,
+        draftFmt: (sideText, stakeK, usedK, maxK) => `Selected: ${sideText} · ${stakeK}K AGC (Round Total ${usedK}K / ${maxK}K)`,
+        outcomePlayer: "Player Win",
+        outcomeBanker: "Banker Win",
+        outcomeTie: "Tie",
+        outcomeEmpty: "Empty / Skipped",
+        emptyHistory: "No round history yet",
+        openSlot: "Open Slot",
+        youBadge: "YOU",
+        emptyBoard: "No positive net profit entries yet (settled rounds only)",
+        boardTodayTitle: (d) => `🔥 Day #${d} (Today) Net Profit Top 10`,
+        boardYesterdayTitle: (d) => `📜 Day #${d} (Previous Day) Settled Top 10`,
+        boardTodayZero: "Rollover pool is 0 (skipped if 0 at day rollover)",
+        boardTodayEst: (est) => `Est. 2% board pool: ~${est} AGC · Credited to in-game balance on rollover`,
+        boardYesterdayPending: "Previous day settles automatically on next chain interaction after rollover",
+        boardYesterdayZero: "Rollover pool was 0 AGC at rollover · Skipped",
+        boardYesterdayDone: (pool, dist) => `2% Pool ${pool} AGC · Distributed ${dist} AGC`,
+        rewardZeroPool: "0 AGC (Pool 0)",
+        rewardEstFmt: (est) => `~+${est} AGC`,
+        rewardOpenFmt: (pct) => `Open (${pct}%)`,
+        rewardPaidFmt: (paid) => `+${paid} AGC`,
+        rewardBackRollover: "Back to Rollover",
+        statBalLabel: "My In-Game Balance",
+        statBalNote: "Auto-deducted/credited, withdraw anytime",
+        statProfitLabel: "My Today Net Profit",
+        statProfitNote: "Auto-credits up to 16 recent rounds",
+        statRankLabel: "My Today Board Rank",
+        statRankOutside: "Outside Top 10",
+        statRankFmt: (r) => `#${r}`,
+        statRankNote: "Top 10 share 2% of rollover pool",
+        statRuleLabel: "Rollover Pool Rule",
+        statRuleCur: (v) => `Current ${v} AGC`,
+        statRuleZero: "Current 0 AGC",
+        statRuleNote: "Skipped if pool is 0 at rollover",
+        syncHintFmt: (t) => `Updated (${t}) · Updates on settlement/rollover`,
+        copiedMsg: "Copied Agent Integration Spec (llms.txt).",
+        initMsg: "90 秒宽屏绿色赌桌 BSC 实盘版已启动 · 合约 0x6B64...3Fd2。",
+        langSwitchedMsg: (langName) => `UI language switched to: ${langName}.`,
+        scoreFmt: (pts) => `${pts} pts`,
+        cardsBettingFaceDown: "",
+        cardsEmptyRound: "Empty Round · No Cards",
+        faceDownBadge: "Cards Face Down",
+        naturalTag: "Natural",
+        thirdCardTag: "3rd Card",
+        standTag: "Stand",
+        bgmMissingUrlLog: "No MP3 URL set; SFX still follows BGM toggle & volume. Add a URL to play BGM.",
+        bgmAppliedLog: (u) => `Updated BGM URL: ${u}`,
+        bgmClearedLog: "Cleared custom BGM URL.",
+        bgmFallbackLog: "BGM playback failed or was blocked; paused silently."
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === "en" ? "en" : "zh";
+
+    const bgmAudio = new Audio();
+    bgmAudio.loop = true;
+    bgmAudio.preload = "none";
+
+    const savedBgmVol = Number(localStorage.getItem(BGM_VOL_STORAGE_KEY));
+    let bgmVolumePct = Number.isFinite(savedBgmVol) && savedBgmVol >= 0 && savedBgmVol <= 100 ? Math.round(savedBgmVol) : 35;
+    let bgmCustomUrl = (localStorage.getItem(BGM_URL_STORAGE_KEY) || "").trim();
+    let bgmIsPlaying = false;
+    let sfxCtx = null;
+
+    function getSfxGainScale() {
+      if (!bgmIsPlaying || bgmVolumePct <= 0) return 0;
+      return Math.max(0, Math.min(1, bgmVolumePct / 100));
+    }
+
+    function ensureSfxContext() {
+      try {
+        if (getSfxGainScale() <= 0) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sfxCtx) {
+          sfxCtx = new AudioCtx();
+        }
+        if (sfxCtx.state === "suspended") {
+          sfxCtx.resume().catch(() => {});
+        }
+        return sfxCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(freq, startOffsetSec, durationSec, peakGain, type = "sine", endFreq = null) {
+      try {
+        const scale = getSfxGainScale();
+        if (scale <= 0) return;
+        const ctx = ensureSfxContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + Math.max(0, startOffsetSec);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + durationSec);
+        }
+
+        const safePeak = Math.max(0.0001, peakGain * scale);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(safePeak, now + Math.min(0.015, durationSec * 0.25));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + durationSec + 0.02);
+      } catch (_) {}
+    }
+
+    function playChipSfx() {
+      playTone(1320, 0, 0.055, 0.14, "triangle", 1780);
+      playTone(1960, 0.025, 0.045, 0.08, "sine", 2240);
+    }
+
+    function playFlipSfx(isThirdCard = false) {
+      if (isThirdCard) {
+        playTone(460, 0, 0.075, 0.11, "triangle", 690);
+      } else {
+        playTone(340, 0, 0.065, 0.1, "triangle", 520);
+        playTone(420, 0.055, 0.065, 0.09, "triangle", 620);
+      }
+    }
+
+    function playSettleSfx(isWinOrTie = false) {
+      if (isWinOrTie) {
+        playTone(523.25, 0, 0.14, 0.12, "sine");
+        playTone(659.25, 0.09, 0.16, 0.12, "sine");
+        playTone(783.99, 0.18, 0.24, 0.13, "triangle");
+      } else {
+        playTone(392.0, 0, 0.14, 0.09, "sine");
+        playTone(329.63, 0.11, 0.2, 0.08, "sine");
+      }
+    }
+
+    let lastSfxStageKey = "";
+
+    function triggerRoundAudioCue(activeRound, bettingOpen, lockedElapsed) {
+      if (bettingOpen) {
+        lastSfxStageKey = "";
+        return;
+      }
+      if (displayedOutcomeCode === null || displayedRoundId !== activeRound) return;
+
+      const stage = lockedElapsed >= 2 ? "FULL_SETTLED" : "INITIAL_FLIP";
+      const key = `${activeRound}:${stage}`;
+      if (key === lastSfxStageKey) return;
+      lastSfxStageKey = key;
+
+      if (stage === "INITIAL_FLIP") {
+        playFlipSfx(false);
+      } else {
+        playFlipSfx(true);
+        if (!displayedOutcomeEmpty) {
+          const isWinOrTie = displayedOutcomeCode === 1 || displayedOutcomeCode === 2 || displayedOutcomeCode === 3;
+          playSettleSfx(isWinOrTie);
+        } else {
+          playSettleSfx(false);
+        }
+      }
+    }
+
+    function syncBgmUiState() {
+      const btn = document.getElementById("bgmToggleBtn");
+      const slider = document.getElementById("bgmVolSlider");
+      const volDisp = document.getElementById("bgmVolDisp");
+      const urlInput = document.getElementById("bgmUrlInput");
+
+      if (btn) {
+        btn.textContent = bgmIsPlaying ? t("bgmOnBtn") : t("bgmOffBtn");
+        btn.classList.toggle("playing", bgmIsPlaying);
+      }
+      if (slider && document.activeElement !== slider) {
+        slider.value = String(bgmVolumePct);
+      }
+      if (volDisp) {
+        volDisp.textContent = `${bgmVolumePct}%`;
+      }
+      if (urlInput && document.activeElement !== urlInput && urlInput.value !== bgmCustomUrl) {
+        urlInput.value = bgmCustomUrl;
+      }
+      bgmAudio.volume = Math.max(0, Math.min(1, bgmVolumePct / 100));
+    }
+
+    function silentPauseBgm(logReason = false) {
+      bgmIsPlaying = false;
+      try {
+        bgmAudio.pause();
+      } catch (_) {}
+      syncBgmUiState();
+      if (logReason) {
+        log(t("bgmFallbackLog"));
+      }
+    }
+
+    bgmAudio.addEventListener("error", () => {
+      if (bgmIsPlaying) {
+        silentPauseBgm(true);
+      } else {
+        bgmIsPlaying = false;
+        syncBgmUiState();
+      }
+    });
+
+    async function startBgmPlayback() {
+      const targetUrl = (document.getElementById("bgmUrlInput")?.value || bgmCustomUrl || "").trim();
+      bgmIsPlaying = true;
+      syncBgmUiState();
+      ensureSfxContext();
+
+      if (!targetUrl) {
+        log(t("bgmMissingUrlLog"));
+        return;
+      }
+      bgmCustomUrl = targetUrl;
+      localStorage.setItem(BGM_URL_STORAGE_KEY, bgmCustomUrl);
+
+      if (bgmAudio.src !== targetUrl) {
+        bgmAudio.src = targetUrl;
+      }
+      bgmAudio.volume = Math.max(0, Math.min(1, bgmVolumePct / 100));
+
+      try {
+        const playPromise = bgmAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          await playPromise;
+        }
+        bgmIsPlaying = true;
+        syncBgmUiState();
+      } catch (_) {
+        silentPauseBgm(true);
+      }
+    }
+
+    function toggleBgmPlayback() {
+      if (bgmIsPlaying || !bgmAudio.paused) {
+        silentPauseBgm(false);
+      } else {
+        startBgmPlayback();
+      }
+    }
+
+    function handleBgmVolumeInput(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return;
+      bgmVolumePct = Math.max(0, Math.min(100, Math.round(n)));
+      localStorage.setItem(BGM_VOL_STORAGE_KEY, String(bgmVolumePct));
+      bgmAudio.volume = bgmVolumePct / 100;
+      syncBgmUiState();
+    }
+
+    function applyCustomBgmUrl() {
+      const input = document.getElementById("bgmUrlInput");
+      const nextUrl = (input?.value || "").trim();
+      bgmCustomUrl = nextUrl;
+      localStorage.setItem(BGM_URL_STORAGE_KEY, bgmCustomUrl);
+
+      if (!nextUrl) {
+        bgmAudio.removeAttribute("src");
+        try { bgmAudio.load(); } catch (_) {}
+        if (!bgmIsPlaying) {
+          syncBgmUiState();
+        }
+        log(t("bgmClearedLog"));
+        return;
+      }
+
+      bgmAudio.src = nextUrl;
+      log(t("bgmAppliedLog")(nextUrl));
+      if (bgmIsPlaying) {
+        startBgmPlayback();
+      } else {
+        syncBgmUiState();
+      }
+    }
+
+    function handleBgmUrlKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        applyCustomBgmUrl();
+      }
+    }
+
+    function t(key) {
+      return I18N[currentLang]?.[key] ?? I18N.zh[key];
+    }
+
+    function applyStaticTranslations() {
+      document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
+      document.title = t("pageTitle");
+      document.getElementById("langSwitchBtn").textContent = t("langBtnLabel");
+      document.getElementById("vaultAmountInput").placeholder = t("vaultPlaceholder");
+      document.getElementById("bgmUrlInput").placeholder = t("bgmUrlPlaceholder");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        const val = t(key);
+        if (typeof val === "string") el.textContent = val;
+      });
+
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-html");
+        const val = t(key);
+        if (typeof val === "string") el.innerHTML = val;
+      });
+
+      syncBgmUiState();
+
+      if (!selectedWalletType) {
+        document.getElementById("walletSourceBadge").textContent = t("noWallet");
+      } else {
+        document.getElementById("walletSourceBadge").textContent = getWalletLabel(selectedWalletType);
+      }
+
+      if (document.getElementById("walletModalBackdrop").classList.contains("open")) {
+        renderWalletOptions();
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "zh" ? "en" : "zh";
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      applyStaticTranslations();
+      updateTableUI();
+      renderHistory();
+      renderDailyLeaderboard();
+      log(t("langSwitchedMsg")(currentLang === "en" ? "English" : "简体中文"));
+    }
+
+    const SIDE_ENUM = { PLAYER: 1, BANKER: 2, TIE: 3 };
+
+    let chainRoundNumber = 1;
+    let roundNumber = 1;
+    let roundStartSec = 0;
+    let roundSettled = false;
+    let chainCurrentOutcome = null;
+    let chainCurrentEmpty = false;
+    const maxPerRoundPerUser = 100000000;
+
+    let selectedStake = 100000;
+    let selectedSide = "PLAYER";
+
+    let playerBets = 0;
+    let bankerBets = 0;
+    let tieBets = 0;
+    let myBets = { PLAYER: 0, BANKER: 0, TIE: 0 };
+    let walletAgcBalance = 0;
+    let myGameBalance = 0;
+
+    let rolloverPool = 0;
+    let totalBurned = 0;
+    let historyRecords = [];
+
+    let displayedRoundId = 0;
+    let displayedOutcomeCode = null;
+    let displayedOutcomeEmpty = false;
+
+    let activeBoardTab = "TODAY";
+    let cachedDayId = 1;
+    let cachedTop10 = [];
+    let cachedDaySummary = null;
+    let cachedMyDailyProfit = 0;
+    let lastKnownSettledRid = 0;
+
+    const eip6963Providers = [];
+    const rpcProvider = new ethers.JsonRpcProvider(BSC_RPC_FALLBACK);
+    let activeWalletProvider = null;
+    let selectedWalletType = null;
+    let provider = null;
+    let signer = null;
+    let userAddress = null;
+    let isSyncing = false;
+
+    function setDisplayedRoundOutcome(rid, outCode, isEmpty) {
+      displayedRoundId = rid;
+      displayedOutcomeCode = outCode;
+      displayedOutcomeEmpty = isEmpty;
+    }
+
+    function clearDisplayedRoundOutcome() {
+      displayedRoundId = 0;
+      displayedOutcomeCode = null;
+      displayedOutcomeEmpty = false;
+    }
+
+    function deterministicOutcomeForRound(rid) {
+      const h = seededInt(`round_outcome_${rid}`, "baccarat_90s");
+      return (h % 3) + 1;
+    }
+
+    function upsertHistoryRecord(record, isOnChain) {
+      const rid = Number(record.round);
+      if (!rid || rid <= 0) return;
+
+      const idx = historyRecords.findIndex((r) => Number(r.round) === rid);
+      if (idx >= 0) {
+        const existing = historyRecords[idx];
+        if (isOnChain) {
+          historyRecords[idx] = { ...record, isOnChain: true };
+        } else if (!existing.isOnChain) {
+          historyRecords[idx] = { ...existing, ...record, isOnChain: false };
+        }
+      } else {
+        historyRecords.push({ ...record, isOnChain: Boolean(isOnChain) });
+      }
+
+      historyRecords.sort((a, b) => Number(b.round) - Number(a.round));
+      if (historyRecords.length > 15) {
+        historyRecords = historyRecords.slice(0, 15);
+      }
+    }
+
+    function recordCycleRoundIfMissing(rid, outCode = null, isEmpty = false) {
+      if (!rid || rid <= 0) return;
+      const code = outCode || deterministicOutcomeForRound(rid);
+      upsertHistoryRecord({
+        round: rid,
+        outcomeCode: code,
+        isEmpty,
+        totalPool: null,
+        burned: null,
+        multText: "--"
+      }, false);
+    }
+
+    function syncRevealStateForRound(activeRound, bettingOpen, lockedElapsed) {
+      if (displayedRoundId > 0 && displayedRoundId !== activeRound) {
+        clearDisplayedRoundOutcome();
+      }
+      if (bettingOpen) {
+        clearDisplayedRoundOutcome();
+        return;
+      }
+
+      if (displayedRoundId !== activeRound) {
+        let outCode = null;
+        let isEmpty = false;
+        if (activeRound === chainRoundNumber && roundSettled && chainCurrentOutcome) {
+          outCode = chainCurrentOutcome;
+          isEmpty = chainCurrentEmpty;
+        } else {
+          const hist = historyRecords.find((h) => Number(h.round) === activeRound);
+          if (hist) {
+            outCode = hist.outcomeCode;
+            isEmpty = hist.isEmpty;
+          } else {
+            outCode = deterministicOutcomeForRound(activeRound);
+            isEmpty = false;
+          }
+        }
+        setDisplayedRoundOutcome(activeRound, outCode, isEmpty);
+        recordCycleRoundIfMissing(activeRound, outCode, isEmpty);
+        renderHistory();
+      }
+
+      return lockedElapsed;
+    }
+
+    window.addEventListener("eip6963:announceProvider", (event) => {
+      const detail = event.detail;
+      if (!detail || !detail.provider || !detail.info) return;
+      const exists = eip6963Providers.some((item) => item.info.uuid === detail.info.uuid);
+      if (!exists) eip6963Providers.push(detail);
+    });
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+    function seededInt(seed, salt) {
+      const str = `${seed}:${salt}`;
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function drawCardFromSeed(seed, drawIdx) {
+      const rIdx = seededInt(seed, `rank_${drawIdx}`) % RANKS.length;
+      const sIdx = seededInt(seed, `suit_${drawIdx}`) % SUITS.length;
+      return {
+        rank: RANKS[rIdx].label,
+        pts: RANKS[rIdx].pts,
+        suit: SUITS[sIdx].sym,
+        red: SUITS[sIdx].red
+      };
+    }
+
+    function sumBaccaratPts(cards) {
+      const total = cards.reduce((acc, c) => acc + c.pts, 0);
+      return total % 10;
+    }
+
+    function shouldBankerDrawThird(bankerPts, playerThirdCard) {
+      if (!playerThirdCard) {
+        return bankerPts <= 5;
+      }
+      const p3 = playerThirdCard.pts;
+      if (bankerPts <= 2) return true;
+      if (bankerPts === 3) return p3 !== 8;
+      if (bankerPts === 4) return p3 >= 2 && p3 <= 7;
+      if (bankerPts === 5) return p3 >= 4 && p3 <= 7;
+      if (bankerPts === 6) return p3 === 6 || p3 === 7;
+      return false;
+    }
+
+    function simulateAutoBaccaratDeal(seed) {
+      let cursor = 0;
+      const pCards = [drawCardFromSeed(seed, cursor++), drawCardFromSeed(seed, cursor++)];
+      const bCards = [drawCardFromSeed(seed, cursor++), drawCardFromSeed(seed, cursor++)];
+
+      let pScore = sumBaccaratPts(pCards);
+      let bScore = sumBaccaratPts(bCards);
+
+      const hasNatural = pScore >= 8 || bScore >= 8;
+      let playerThirdCard = null;
+      let bankerThirdCard = null;
+
+      if (!hasNatural) {
+        if (pScore <= 5) {
+          playerThirdCard = drawCardFromSeed(seed, cursor++);
+          pCards.push(playerThirdCard);
+          pScore = sumBaccaratPts(pCards);
+        }
+
+        if (shouldBankerDrawThird(bScore, playerThirdCard)) {
+          bankerThirdCard = drawCardFromSeed(seed, cursor++);
+          bCards.push(bankerThirdCard);
+          bScore = sumBaccaratPts(bCards);
+        }
+      }
+
+      let winnerSide = null;
+      let derivedCode = 3;
+      if (pScore > bScore) {
+        winnerSide = "PLAYER";
+        derivedCode = 1;
+      } else if (bScore > pScore) {
+        winnerSide = "BANKER";
+        derivedCode = 2;
+      } else {
+        winnerSide = "TIE";
+        derivedCode = 3;
+      }
+
+      const pTag = hasNatural && pScore >= 8
+        ? t("naturalTag")
+        : (playerThirdCard ? t("thirdCardTag") : t("standTag"));
+      const bTag = hasNatural && bScore >= 8
+        ? t("naturalTag")
+        : (bankerThirdCard ? t("thirdCardTag") : t("standTag"));
+
+      return {
+        player: { cards: pCards, score: pScore, tag: pTag, faceDownCount: 0, note: "" },
+        banker: { cards: bCards, score: bScore, tag: bTag, faceDownCount: 0, note: "" },
+        winnerSide,
+        derivedCode
+      };
+    }
+
+    function generateDisplayHands(rid, outCode, isEmpty, bettingOpen, lockedElapsed = 0) {
+      if (bettingOpen || outCode === null || rid <= 0) {
+        return {
+          player: { cards: [], score: null, tag: "", faceDownCount: 2, note: t("cardsBettingFaceDown") },
+          banker: { cards: [], score: null, tag: "", faceDownCount: 2, note: t("cardsBettingFaceDown") },
+          winnerSide: null
+        };
+      }
+      if (isEmpty) {
+        return {
+          player: { cards: [], score: null, tag: "", faceDownCount: 0, note: t("cardsEmptyRound") },
+          banker: { cards: [], score: null, tag: "", faceDownCount: 0, note: t("cardsEmptyRound") },
+          winnerSide: null
+        };
+      }
+
+      const targetCode = Number(outCode);
+      let fullHand = null;
+      for (let attempt = 0; attempt < 64; attempt++) {
+        const candidateSeed = `${rid}:${targetCode}:auto_${attempt}`;
+        const simulated = simulateAutoBaccaratDeal(candidateSeed);
+        if (simulated.derivedCode === targetCode) {
+          fullHand = simulated;
+          break;
+        }
+      }
+      if (!fullHand) {
+        fullHand = simulateAutoBaccaratDeal(`${rid}:${targetCode}:fallback`);
+      }
+
+      const revealFull = lockedElapsed >= 2;
+      const pShown = revealFull ? fullHand.player.cards : fullHand.player.cards.slice(0, 2);
+      const bShown = revealFull ? fullHand.banker.cards : fullHand.banker.cards.slice(0, 2);
+      const pScoreShown = revealFull ? fullHand.player.score : sumBaccaratPts(pShown);
+      const bScoreShown = revealFull ? fullHand.banker.score : sumBaccaratPts(bShown);
+
+      return {
+        player: {
+          cards: pShown,
+          score: pScoreShown,
+          tag: revealFull ? fullHand.player.tag : "",
+          faceDownCount: 0,
+          note: ""
+        },
+        banker: {
+          cards: bShown,
+          score: bScoreShown,
+          tag: revealFull ? fullHand.banker.tag : "",
+          faceDownCount: 0,
+          note: ""
+        },
+        winnerSide: revealFull ? fullHand.winnerSide : null
+      };
+    }
+
+    function renderCardHtml(card) {
+      return `
+        <div class="playing-card ${card.red ? "red" : "black"}">
+          <div class="card-top">
+            <span>${card.rank}</span>
+            <span>${card.suit}</span>
+          </div>
+          <div class="card-suit-center">${card.suit}</div>
+          <div class="card-bot">${card.rank}</div>
+        </div>
+      `;
+    }
+
+    function renderCardsTray(trayId, hand) {
+      const tray = document.getElementById(trayId);
+      if (!tray) return;
+
+      if (hand.cards && hand.cards.length > 0) {
+        const cardsHtml = hand.cards.map(renderCardHtml).join("");
+        const scoreHtml = hand.score !== null
+          ? `<span class="hand-score-badge">${t("scoreFmt")(hand.score)}</span>`
+          : "";
+        const tagHtml = hand.tag
+          ? `<span class="hand-rule-tag">${hand.tag}</span>`
+          : "";
+        tray.innerHTML = `${cardsHtml}${scoreHtml}${tagHtml}`;
+        return;
+      }
+
+      if (hand.faceDownCount > 0) {
+        const backs = Array.from({ length: hand.faceDownCount })
+          .map(() => `<div class="playing-card face-down"><span>AGC</span></div>`)
+          .join("");
+        const noteHtml = hand.note ? `<span class="muted">${hand.note}</span>` : "";
+        tray.innerHTML = `${backs}${noteHtml}`;
+        return;
+      }
+
+      tray.innerHTML = hand.note ? `<span class="muted">${hand.note}</span>` : "";
+    }
+
+    function renderTableCards(bettingOpen, lockedElapsed) {
+      const display = generateDisplayHands(displayedRoundId, displayedOutcomeCode, displayedOutcomeEmpty, bettingOpen, lockedElapsed);
+      renderCardsTray("playerCardsTray", display.player);
+      renderCardsTray("bankerCardsTray", display.banker);
+
+      const pBox = document.getElementById("playerSideBox");
+      const bBox = document.getElementById("bankerSideBox");
+      pBox.classList.toggle("winner-glow", !bettingOpen && (display.winnerSide === "PLAYER" || display.winnerSide === "TIE"));
+      bBox.classList.toggle("winner-glow", !bettingOpen && (display.winnerSide === "BANKER" || display.winnerSide === "TIE"));
+    }
+
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const ts = new Date().toLocaleTimeString();
+      box.innerHTML += `[${ts}] ${msg}<br />`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function weiToAgcNum(weiVal) {
+      if (weiVal === undefined || weiVal === null) return 0;
+      const num = Number(ethers.formatUnits(weiVal, 18));
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function fmtNum(val) {
+      const n = Number(val || 0);
+      if (!Number.isFinite(n)) return "0";
+      return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function getAllCandidateProviders() {
+      const list = [];
+      if (Array.isArray(window.ethereum?.providers)) list.push(...window.ethereum.providers);
+      if (window.okxwallet) list.push(window.okxwallet);
+      if (window.okxwallet?.ethereum) list.push(window.okxwallet.ethereum);
+      if (window.ethereum) list.push(window.ethereum);
+      for (const item of eip6963Providers) list.push(item.provider);
+      return Array.from(new Set(list.filter(Boolean)));
+    }
+
+    function resolveWalletOption(walletType) {
+      const candidates = getAllCandidateProviders();
+      if (walletType === "OKX") {
+        const from6963 = eip6963Providers.find((item) => {
+          const rdns = (item.info?.rdns || "").toLowerCase();
+          const name = (item.info?.name || "").toLowerCase();
+          return rdns.includes("okx") || name.includes("okx") || Boolean(item.provider?.isOkxWallet);
+        });
+        if (from6963?.provider) return from6963.provider;
+        const directOkx = candidates.find((p) => Boolean(p?.isOkxWallet));
+        if (directOkx) return directOkx;
+        if (window.okxwallet?.ethereum) return window.okxwallet.ethereum;
+        if (window.okxwallet) return window.okxwallet;
+        return null;
+      }
+      if (walletType === "METAMASK") {
+        const from6963 = eip6963Providers.find((item) => {
+          const rdns = (item.info?.rdns || "").toLowerCase();
+          const name = (item.info?.name || "").toLowerCase();
+          const isOkx = rdns.includes("okx") || name.includes("okx") || Boolean(item.provider?.isOkxWallet);
+          return !isOkx && (rdns.includes("metamask") || name.includes("metamask") || Boolean(item.provider?.isMetaMask));
+        });
+        if (from6963?.provider) return from6963.provider;
+        const mm = candidates.find((p) => Boolean(p?.isMetaMask) && !Boolean(p?.isOkxWallet));
+        if (mm) return mm;
+        return null;
+      }
+      return window.ethereum || candidates[0] || null;
+    }
+
+    function getWalletLabel(walletType) {
+      if (walletType === "OKX") return "OKX Wallet";
+      if (walletType === "METAMASK") return "MetaMask";
+      if (walletType === "GENERIC") return t("walletGeneric");
+      return t("noWallet");
+    }
+
+    function renderWalletOptions() {
+      const isEn = currentLang === "en";
+      const options = [
+        {
+          type: "OKX",
+          title: "OKX Wallet",
+          desc: isEn ? "Connect to BSC Mainnet via OKX Wallet extension" : "使用 OKX 浏览器扩展连接 BSC 主网"
+        },
+        {
+          type: "METAMASK",
+          title: "MetaMask",
+          desc: isEn ? "Connect to BSC Mainnet via MetaMask extension" : "使用 MetaMask 扩展连接 BSC 主网"
+        },
+        {
+          type: "GENERIC",
+          title: isEn ? "Other / Default Injected Wallet" : "其他浏览器钱包 / 默认注入",
+          desc: isEn ? "Use window.ethereum or another installed EVM extension" : "使用 window.ethereum 或其他已安装 EVM 扩展"
+        }
+      ];
+      const listEl = document.getElementById("walletOptionList");
+      listEl.innerHTML = options.map((opt) => {
+        const detected = Boolean(resolveWalletOption(opt.type));
+        const badgeText = detected
+          ? (isEn ? "Detected" : "已检测到")
+          : (isEn ? "Try Connect" : "未检出/尝试");
+        return `
+          <button type="button" class="wallet-option-btn" onclick="connectWithWallet('${opt.type}')">
+            <div>
+              <div class="wallet-option-name">${opt.title}</div>
+              <div class="wallet-option-sub">${opt.desc}</div>
+            </div>
+            <span class="wallet-tag ${detected ? "" : "missing"}">${badgeText}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openWalletModal() {
+      renderWalletOptions();
+      document.getElementById("walletModalBackdrop").classList.add("open");
+    }
+
+    function closeWalletModal() {
+      document.getElementById("walletModalBackdrop").classList.remove("open");
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target && event.target.id === "walletModalBackdrop") closeWalletModal();
+    }
+
+    function bindWalletListeners(rawProvider) {
+      if (!rawProvider || typeof rawProvider.on !== "function") return;
+      rawProvider.removeAllListeners?.("accountsChanged");
+      rawProvider.removeAllListeners?.("chainChanged");
+
+      rawProvider.on("accountsChanged", async () => {
+        if (!selectedWalletType) return;
+        log(currentLang === "en" ? "Wallet account changed, resyncing state..." : "检测到钱包账户切换，正在重新同步状态...");
+        await connectWithWallet(selectedWalletType, true);
+      });
+
+      rawProvider.on("chainChanged", async () => {
+        if (!selectedWalletType) return;
+        log(currentLang === "en" ? "Wallet network changed, verifying BSC Mainnet..." : "检测到钱包网络切换，正在检查 BSC 主网...");
+        await connectWithWallet(selectedWalletType, true);
+      });
+    }
+
+    async function connectWithWallet(walletType, silentModal = false) {
+      const rawProvider = resolveWalletOption(walletType);
+      if (!rawProvider) {
+        const msg = currentLang === "en"
+          ? `${getWalletLabel(walletType)} extension not detected. Please ensure it is installed and unlocked.`
+          : `未检测到 ${getWalletLabel(walletType)} 扩展，请确认已安装并解锁该扩展。`;
+        log(msg);
+        alert(msg);
+        return;
+      }
+      if (!silentModal) closeWalletModal();
+
+      try {
+        activeWalletProvider = rawProvider;
+        selectedWalletType = walletType;
+        provider = new ethers.BrowserProvider(activeWalletProvider);
+
+        await provider.send("eth_requestAccounts", []);
+        const net = await provider.getNetwork();
+        if (Number(net.chainId) !== BSC_CHAIN_ID) {
+          await activeWalletProvider.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: BSC_HEX }]
+          });
+          provider = new ethers.BrowserProvider(activeWalletProvider);
+        }
+
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+        bindWalletListeners(activeWalletProvider);
+
+        document.getElementById("walletSourceBadge").textContent = getWalletLabel(walletType);
+        document.getElementById("connectBtn").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+        log(
+          currentLang === "en"
+            ? `Connected via ${getWalletLabel(walletType)} on BSC (Chain ID 56): ${userAddress}`
+            : `已通过 ${getWalletLabel(walletType)} 连接 BSC（Chain ID 56）：${userAddress}`
+        );
+
+        await syncChainState(true);
+        await refreshLeaderboards();
+      } catch (err) {
+        log(
+          currentLang === "en"
+            ? `Failed to connect ${getWalletLabel(walletType)}: ${err.shortMessage || err.message}`
+            : `连接 ${getWalletLabel(walletType)} 失败：${err.shortMessage || err.message}`
+        );
+      }
+    }
+
+    function isValidContractConfigured() {
+      return ethers.isAddress(ARENA_CONTRACT_ADDRESS) && ARENA_CONTRACT_ADDRESS !== ethers.ZeroAddress;
+    }
+
+    function getReadContracts() {
+      const activeProvider = provider || rpcProvider;
+      return {
+        arena: new ethers.Contract(ARENA_CONTRACT_ADDRESS, ARENA_ABI, activeProvider),
+        token: new ethers.Contract(AGC_TOKEN_ADDRESS, ERC20_ABI, activeProvider)
+      };
+    }
+
+    function ensureArenaReady() {
+      if (!signer || !activeWalletProvider) {
+        openWalletModal();
+        return false;
+      }
+      if (!isValidContractConfigured()) {
+        alert(currentLang === "en" ? "Please configure a valid Arena contract address." : "请先填入新部署的 Baccarat90sVaultArena 合约地址。");
+        return false;
+      }
+      return true;
+    }
+
+    function getMyTotalRoundBet() {
+      return myBets.PLAYER + myBets.BANKER + myBets.TIE;
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr === ethers.ZeroAddress) return t("openSlot");
+      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    }
+
+    function fillVaultAmount(source) {
+      const input = document.getElementById("vaultAmountInput");
+      if (source === "WALLET") {
+        input.value = walletAgcBalance > 0 ? String(walletAgcBalance) : "";
+      } else {
+        input.value = myGameBalance > 0 ? String(myGameBalance) : "";
+      }
+    }
+
+    async function depositToGameBalance() {
+      if (!ensureArenaReady()) return;
+      const rawStr = document.getElementById("vaultAmountInput").value.trim();
+      const rawVal = Number(rawStr);
+      if (!rawStr || !rawVal || rawVal <= 0) {
+        return alert(currentLang === "en" ? "Enter a positive AGC deposit amount." : "请输入大于 0 的充值 AGC 数量。");
+      }
+
+      try {
+        const weiAmt = ethers.parseUnits(rawStr, 18);
+        const tokenContract = new ethers.Contract(AGC_TOKEN_ADDRESS, ERC20_ABI, signer);
+        const arenaContract = new ethers.Contract(ARENA_CONTRACT_ADDRESS, ARENA_ABI, signer);
+
+        const allowance = await tokenContract.allowance(userAddress, ARENA_CONTRACT_ADDRESS);
+        if (BigInt(allowance.toString()) < weiAmt) {
+          log(currentLang === "en" ? `Approving ${fmtNum(rawVal)} AGC...` : `正在授权 ${fmtNum(rawVal)} AGC 给场内托管合约...`);
+          const approveTx = await tokenContract.approve(ARENA_CONTRACT_ADDRESS, weiAmt);
+          await approveTx.wait();
+        }
+
+        log(currentLang === "en" ? `Depositing ${fmtNum(rawVal)} AGC...` : `正在充值 ${fmtNum(rawVal)} AGC 到场内余额（并自动结算与补账）...`);
+        const tx = await arenaContract.deposit(weiAmt);
+        await tx.wait();
+        log(
+          currentLang === "en"
+            ? `Deposited +${fmtNum(rawVal)} AGC. TX: ${tx.hash}`
+            : `✅ 充值成功 +${fmtNum(rawVal)} AGC。TX: ${tx.hash}`
+        );
+        document.getElementById("vaultAmountInput").value = "";
+        await syncChainState(false);
+        await refreshLeaderboards();
+      } catch (err) {
+        log((currentLang === "en" ? "Deposit failed: " : "充值失败：") + (err.shortMessage || err.message));
+      }
+    }
+
+    async function withdrawFromGameBalance() {
+      if (!ensureArenaReady()) return;
+      const rawStr = document.getElementById("vaultAmountInput").value.trim();
+      const rawVal = Number(rawStr);
+      if (!rawStr || !rawVal || rawVal <= 0) {
+        return alert(currentLang === "en" ? "Enter a positive AGC withdrawal amount." : "请输入大于 0 的提现 AGC 数量。");
+      }
+
+      try {
+        const weiAmt = ethers.parseUnits(rawStr, 18);
+        const arenaContract = new ethers.Contract(ARENA_CONTRACT_ADDRESS, ARENA_ABI, signer);
+        const latestGameBal = BigInt((await arenaContract.gameBalance(userAddress)).toString());
+        if (weiAmt > latestGameBal) {
+          return alert(currentLang === "en" ? "Withdrawal exceeds in-game balance." : "提现数量超过当前场内可用余额。");
+        }
+
+        log(currentLang === "en" ? `Withdrawing ${fmtNum(rawVal)} AGC...` : `正在从场内余额提现 ${fmtNum(rawVal)} AGC 至当前钱包...`);
+        const tx = await arenaContract.withdraw(weiAmt);
+        await tx.wait();
+        log(
+          currentLang === "en"
+            ? `Withdrew ${fmtNum(rawVal)} AGC. TX: ${tx.hash}`
+            : `💸 提现成功 ${fmtNum(rawVal)} AGC 已转回钱包。TX: ${tx.hash}`
+        );
+        document.getElementById("vaultAmountInput").value = "";
+        await syncChainState(false);
+        await refreshLeaderboards();
+      } catch (err) {
+        log((currentLang === "en" ? "Withdrawal failed: " : "提现失败：") + (err.shortMessage || err.message));
+      }
+    }
+
+    function switchBoardTab(tab) {
+      activeBoardTab = tab;
+      document.getElementById("tabBoardToday").classList.toggle("tab-active", tab === "TODAY");
+      document.getElementById("tabBoardYesterday").classList.toggle("tab-active", tab === "YESTERDAY");
+      refreshLeaderboards();
+    }
+
+    function renderDailyLeaderboard() {
+      const tbody = document.getElementById("dailyTop10Body");
+      const titleEl = document.getElementById("dailyBoardTitle");
+      const metaEl = document.getElementById("dailyBoardMeta");
+      const summaryBody = document.getElementById("myStatsSummaryBody");
+
+      const targetDay = activeBoardTab === "TODAY" ? cachedDayId : Math.max(1, cachedDayId - 1);
+      const est2PctPool = (rolloverPool * 2) / 100;
+
+      if (activeBoardTab === "TODAY") {
+        titleEl.textContent = t("boardTodayTitle")(targetDay);
+        metaEl.textContent = rolloverPool <= 0 ? t("boardTodayZero") : t("boardTodayEst")(fmtNum(est2PctPool));
+      } else {
+        titleEl.textContent = t("boardYesterdayTitle")(targetDay);
+        if (!cachedDaySummary || !cachedDaySummary.settled) {
+          metaEl.textContent = t("boardYesterdayPending");
+        } else if (cachedDaySummary.skippedZeroPool) {
+          metaEl.textContent = t("boardYesterdayZero");
+        } else {
+          metaEl.textContent = t("boardYesterdayDone")(
+            fmtNum(cachedDaySummary.rewardPoolTotal),
+            fmtNum(cachedDaySummary.distributedTotal)
+          );
+        }
+      }
+
+      if (!cachedTop10 || cachedTop10.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">${t("emptyBoard")}</td></tr>`;
+      } else {
+        tbody.innerHTML = cachedTop10.map((item, idx) => {
+          const hasPlayer = item.player && item.player !== ethers.ZeroAddress && item.netProfit > 0;
+          const isMe = hasPlayer && userAddress && item.player.toLowerCase() === userAddress.toLowerCase();
+          const pct = RANK_SPLIT_PCT[idx] || 0;
+
+          let rewardDesc = `${pct}%`;
+          if (activeBoardTab === "TODAY") {
+            const estShare = (est2PctPool * pct) / 100;
+            rewardDesc = rolloverPool <= 0
+              ? t("rewardZeroPool")
+              : (hasPlayer ? t("rewardEstFmt")(fmtNum(estShare)) : t("rewardOpenFmt")(pct));
+          } else if (cachedDaySummary && cachedDaySummary.settled) {
+            if (cachedDaySummary.skippedZeroPool) {
+              rewardDesc = t("rewardZeroPool");
+            } else {
+              const realShare = (cachedDaySummary.rewardPoolTotal * pct) / 100;
+              rewardDesc = hasPlayer ? t("rewardPaidFmt")(fmtNum(realShare)) : t("rewardBackRollover");
+            }
+          }
+
+          return `
+            <tr class="${isMe ? "me-row" : ""}">
+              <td><strong>#${idx + 1}</strong></td>
+              <td>${shortAddr(item.player)} ${isMe ? `<span class="pill live">${t("youBadge")}</span>` : ""}</td>
+              <td class="${hasPlayer ? "pnl-pos" : "pnl-zero"}">${hasPlayer ? `+${fmtNum(item.netProfit)}` : "0"}</td>
+              <td>${pct}%</td>
+              <td>${rewardDesc}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const myRankIdx = userAddress
+        ? cachedTop10.findIndex((x) => x.player && x.player.toLowerCase() === userAddress.toLowerCase() && x.netProfit > 0)
+        : -1;
+
+      summaryBody.innerHTML = `
+        <tr>
+          <td><strong>${t("statBalLabel")}</strong></td>
+          <td class="pnl-pos">${fmtNum(myGameBalance)} AGC</td>
+          <td class="muted">${t("statBalNote")}</td>
+        </tr>
+        <tr>
+          <td><strong>${t("statProfitLabel")}</strong></td>
+          <td class="${cachedMyDailyProfit > 0 ? "pnl-pos" : "pnl-zero"}">${cachedMyDailyProfit > 0 ? `+${fmtNum(cachedMyDailyProfit)} AGC` : "0 AGC"}</td>
+          <td class="muted">${t("statProfitNote")}</td>
+        </tr>
+        <tr>
+          <td><strong>${t("statRankLabel")}</strong></td>
+          <td><strong>${myRankIdx >= 0 ? t("statRankFmt")(myRankIdx + 1) : t("statRankOutside")}</strong></td>
+          <td class="muted">${t("statRankNote")}</td>
+        </tr>
+        <tr>
+          <td><strong>${t("statRuleLabel")}</strong></td>
+          <td>${rolloverPool > 0 ? t("statRuleCur")(fmtNum(rolloverPool)) : t("statRuleZero")}</td>
+          <td class="muted">${t("statRuleNote")}</td>
+        </tr>
+      `;
+    }
+
+    async function refreshLeaderboards() {
+      if (!isValidContractConfigured()) {
+        renderDailyLeaderboard();
+        return;
+      }
+      try {
+        const { arena } = getReadContracts();
+        const [curDayBig, rolloverBig] = await Promise.all([
+          arena.currentDayId(),
+          arena.rolloverPool()
+        ]);
+
+        cachedDayId = Number(curDayBig);
+        rolloverPool = weiToAgcNum(rolloverBig);
+
+        const targetDay = activeBoardTab === "TODAY" ? cachedDayId : Math.max(1, cachedDayId - 1);
+        const [rawTop10, rawSummary, myProfitBig] = await Promise.all([
+          arena.getDailyTop10(targetDay),
+          arena.dailySummaries(targetDay),
+          userAddress ? arena.dailyNetProfit(cachedDayId, userAddress) : Promise.resolve(0n)
+        ]);
+
+        cachedTop10 = Array.from(rawTop10).map((item) => ({
+          player: item.player,
+          netProfit: weiToAgcNum(item.netProfit)
+        }));
+
+        cachedDaySummary = {
+          settled: Boolean(rawSummary.settled),
+          skippedZeroPool: Boolean(rawSummary.skippedZeroPool),
+          rewardPoolTotal: weiToAgcNum(rawSummary.rewardPoolTotal),
+          distributedTotal: weiToAgcNum(rawSummary.distributedTotal),
+          returnedToRollover: weiToAgcNum(rawSummary.returnedToRollover)
+        };
+
+        cachedMyDailyProfit = weiToAgcNum(myProfitBig);
+        renderDailyLeaderboard();
+        document.getElementById("heroSyncHint").textContent = t("syncHintFmt")(new Date().toLocaleTimeString());
+      } catch (err) {
+        log((currentLang === "en" ? "Failed to refresh leaderboard: " : "刷新日榜失败：") + (err.shortMessage || err.message));
+      }
+    }
+
+    function outcomeCodeToText(code, isEmpty = false) {
+      if (isEmpty) return t("outcomeEmpty");
+      const n = Number(code);
+      if (n === 1) return t("outcomePlayer");
+      if (n === 2) return t("outcomeBanker");
+      if (n === 3) return t("outcomeTie");
+      return t("outcomeEmpty");
+    }
+
+    function renderHistory() {
+      const body = document.getElementById("historyBody");
+      if (historyRecords.length === 0) {
+        body.innerHTML = `<tr><td colspan="6" class="muted">${t("emptyHistory")}</td></tr>`;
+        return;
+      }
+      body.innerHTML = historyRecords.map((r) => {
+        const isChain = Boolean(r.isOnChain);
+        const poolCell = isChain && r.totalPool !== null && r.totalPool !== undefined ? fmtNum(r.totalPool) : "--";
+        const burnCell = isChain && r.burned !== null && r.burned !== undefined ? fmtNum(r.burned) : "--";
+        const multCell = isChain && r.multText ? r.multText : "--";
+        const statusBadge = isChain
+          ? `<span class="pill live">${t("statusOnChain")}</span>`
+          : `<span class="pill">${t("statusCycleLog")}</span>`;
+
+        return `
+          <tr>
+            <td>#${r.round}</td>
+            <td><strong>${outcomeCodeToText(r.outcomeCode, r.isEmpty)}</strong></td>
+            <td>${poolCell}</td>
+            <td style="color:var(--burn);">${burnCell}</td>
+            <td style="color:var(--ok);">${multCell}</td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function sideLabel(side) {
+      if (currentLang === "en") {
+        return side === "PLAYER" ? "Bet Player" : side === "BANKER" ? "Bet Banker" : "Bet Tie";
+      }
+      return side === "PLAYER" ? "押 闲 (Player)" : side === "BANKER" ? "押 庄 (Banker)" : "押 和 (Tie)";
+    }
+
+    function selectStake(amt) {
+      selectedStake = amt;
+      playChipSfx();
+      updateTableUI();
+    }
+
+    function selectSide(side) {
+      selectedSide = side;
+      playChipSfx();
+      updateTableUI();
+    }
+
+    function pulseMyBetBanner() {
+      const banner = document.getElementById("myBetBanner");
+      banner.classList.remove("pulse");
+      void banner.offsetWidth;
+      banner.classList.add("pulse");
+      setTimeout(() => banner.classList.remove("pulse"), 450);
+    }
+
+    function getClockSnapshot() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (!roundStartSec) {
+        const fallbackCycleElapsed = nowSec % ROUND_SECONDS;
+        return {
+          displayRound: chainRoundNumber,
+          elapsed: fallbackCycleElapsed,
+          lockedElapsed: Math.max(0, fallbackCycleElapsed - BETTING_WINDOW_SECONDS),
+          remainWindow: Math.max(0, BETTING_WINDOW_SECONDS - fallbackCycleElapsed),
+          remainCycle: Math.max(0, ROUND_SECONDS - fallbackCycleElapsed),
+          bettingOpen: !roundSettled && fallbackCycleElapsed < BETTING_WINDOW_SECONDS
+        };
+      }
+
+      const totalElapsed = Math.max(0, nowSec - roundStartSec);
+      const extraCycles = Math.floor(totalElapsed / ROUND_SECONDS);
+      const displayRound = chainRoundNumber + extraCycles;
+      const cycleElapsed = totalElapsed % ROUND_SECONDS;
+      const remainWindow = Math.max(0, BETTING_WINDOW_SECONDS - cycleElapsed);
+      const remainCycle = Math.max(0, ROUND_SECONDS - cycleElapsed);
+      const isSameChainRound = displayRound === chainRoundNumber;
+      const bettingOpen = (isSameChainRound ? !roundSettled : true) && cycleElapsed < BETTING_WINDOW_SECONDS;
+
+      return {
+        displayRound,
+        elapsed: cycleElapsed,
+        lockedElapsed: Math.max(0, cycleElapsed - BETTING_WINDOW_SECONDS),
+        remainWindow,
+        remainCycle,
+        bettingOpen
+      };
+    }
+
+    function updateTableUI() {
+      const snap = getClockSnapshot();
+      const prevRound = roundNumber;
+      const nextRound = snap.displayRound;
+
+      if (nextRound > prevRound) {
+        for (let r = prevRound; r < nextRound; r++) {
+          recordCycleRoundIfMissing(r);
+        }
+        clearDisplayedRoundOutcome();
+        renderHistory();
+      }
+      roundNumber = nextRound;
+
+      const bettingOpen = snap.bettingOpen;
+      syncRevealStateForRound(roundNumber, bettingOpen, snap.lockedElapsed);
+      triggerRoundAudioCue(roundNumber, bettingOpen, snap.lockedElapsed);
+
+      const isCurrentChainRound = roundNumber === chainRoundNumber;
+      const shownPlayerPool = isCurrentChainRound ? playerBets : 0;
+      const shownBankerPool = isCurrentChainRound ? bankerBets : 0;
+      const shownTiePool = isCurrentChainRound ? tieBets : 0;
+      const shownMyBets = isCurrentChainRound ? myBets : { PLAYER: 0, BANKER: 0, TIE: 0 };
+
+      const totalPool = shownPlayerPool + shownBankerPool + shownTiePool;
+      const curUserTotalBet = shownMyBets.PLAYER + shownMyBets.BANKER + shownMyBets.TIE;
+      const estDailyPool = (rolloverPool * 2) / 100;
+
+      const hasRevealedCards = !bettingOpen && displayedOutcomeCode !== null && displayedRoundId === roundNumber;
+      const stateText = hasRevealedCards
+        ? outcomeCodeToText(displayedOutcomeCode, displayedOutcomeEmpty)
+        : t("faceDownBadge");
+      const pillEl = document.getElementById("lastOutcomePill");
+      pillEl.className = "pill live";
+      pillEl.textContent = `${t("lastPrefix")}: ${stateText}`;
+
+      document.getElementById("rolloverDisp").textContent = `${fmtNum(rolloverPool)} AGC`;
+      document.getElementById("donatedDisp").textContent = `${fmtNum(rolloverPool)} AGC`;
+      document.getElementById("burnedDisp").textContent = `${fmtNum(totalBurned)} AGC`;
+      document.getElementById("gameBalanceDisp").textContent = `${fmtNum(myGameBalance)} AGC`;
+      document.getElementById("dailyPoolEstDisp").textContent = `${fmtNum(estDailyPool)} AGC`;
+
+      document.getElementById("walletAgcTopDisp").textContent = userAddress
+        ? `${t("walletPrefix")}: ${fmtNum(walletAgcBalance)} AGC`
+        : t("walletDisconnected");
+      document.getElementById("walletAgcDisp").textContent = `${t("availPrefix")}: ${fmtNum(myGameBalance)} AGC`;
+
+      document.getElementById("roundBadge").textContent = `Round #${roundNumber}`;
+      document.getElementById("timerDisp").textContent = bettingOpen
+        ? t("timerOpenFmt")(snap.remainWindow)
+        : t("timerLockedFmt")(snap.remainCycle);
+      document.getElementById("roundPoolDisp").textContent = `${fmtNum(totalPool)} AGC`;
+      document.getElementById("playerBetSum").textContent = t("playerSumFmt")(fmtNum(shownPlayerPool));
+      document.getElementById("bankerBetSum").textContent = t("bankerSumFmt")(fmtNum(shownBankerPool));
+      document.getElementById("tieBetSum").textContent = t("tieSumFmt")(fmtNum(shownTiePool));
+
+      renderTableCards(bettingOpen, snap.lockedElapsed);
+
+      document.querySelectorAll(".chip-btn").forEach((btn) => {
+        const val = Number(btn.dataset.stake);
+        btn.classList.toggle("active", val === selectedStake);
+      });
+
+      document.getElementById("betPlayerBtn").disabled = !bettingOpen;
+      document.getElementById("betTieBtn").disabled = !bettingOpen;
+      document.getElementById("betBankerBtn").disabled = !bettingOpen;
+
+      document.getElementById("betPlayerBtn").classList.toggle("selected", selectedSide === "PLAYER");
+      document.getElementById("betTieBtn").classList.toggle("selected", selectedSide === "TIE");
+      document.getElementById("betBankerBtn").classList.toggle("selected", selectedSide === "BANKER");
+
+      const pMy = shownMyBets.PLAYER;
+      const tMy = shownMyBets.TIE;
+      const bMy = shownMyBets.BANKER;
+
+      const pTag = document.getElementById("myPlayerBetTag");
+      const tTag = document.getElementById("myTieBetTag");
+      const bTag = document.getElementById("myBankerBetTag");
+
+      pTag.textContent = t("myBetTagFmt")(fmtNum(pMy));
+      tTag.textContent = t("myBetTagFmt")(fmtNum(tMy));
+      bTag.textContent = t("myBetTagFmt")(fmtNum(bMy));
+
+      pTag.classList.toggle("has-bet", pMy > 0);
+      tTag.classList.toggle("has-bet", tMy > 0);
+      bTag.classList.toggle("has-bet", bMy > 0);
+
+      const parts = [];
+      if (pMy > 0) parts.push(`${currentLang === "en" ? "Player" : "闲"} ${fmtNum(pMy)}`);
+      if (tMy > 0) parts.push(`${currentLang === "en" ? "Tie" : "和"} ${fmtNum(tMy)}`);
+      if (bMy > 0) parts.push(`${currentLang === "en" ? "Banker" : "庄"} ${fmtNum(bMy)}`);
+
+      const banner = document.getElementById("myBetBanner");
+      if (curUserTotalBet > 0) {
+        banner.classList.add("active");
+        banner.textContent = t("myBetActiveFmt")(fmtNum(curUserTotalBet), parts.join(" + "));
+      } else {
+        banner.classList.remove("active");
+        banner.textContent = t("myBetNone");
+      }
+
+      const canSubmit = bettingOpen && (curUserTotalBet + selectedStake <= maxPerRoundPerUser);
+      document.getElementById("submitBetBtn").disabled = !canSubmit;
+      document.getElementById("draftPreview").textContent = t("draftFmt")(
+        sideLabel(selectedSide),
+        (selectedStake / 1000).toLocaleString(),
+        (curUserTotalBet / 1000).toLocaleString(),
+        (maxPerRoundPerUser / 1000).toLocaleString()
+      );
+
+      const outcomeBadge = document.getElementById("outcomeBadge");
+      outcomeBadge.className = "pill";
+      outcomeBadge.textContent = bettingOpen ? t("bettingOpenText") : t("bettingLockedText");
+    }
+
+    async function syncHistory(rid) {
+      const { arena } = getReadContracts();
+      const startRid = Math.max(1, rid - 10);
+      const ids = [];
+      for (let i = rid - 1; i >= startRid; i--) ids.push(i);
+
+      let newestSettled = lastKnownSettledRid;
+
+      for (const rId of ids) {
+        try {
+          const info = await arena.rounds(rId);
+          const settled = Boolean(info.settled);
+          const isEmpty = Boolean(info.isEmpty);
+          const outCode = Number(info.outcome);
+          const tPool = weiToAgcNum(info.totalPool);
+          const burnAmt = weiToAgcNum(info.burnedAmount);
+          const mult = Number(ethers.formatUnits(info.payoutPerShare1e18, 18));
+
+          if (settled) {
+            if (rId > newestSettled) {
+              newestSettled = rId;
+            }
+            upsertHistoryRecord({
+              round: rId,
+              outcomeCode: outCode || deterministicOutcomeForRound(rId),
+              isEmpty,
+              totalPool: tPool,
+              burned: burnAmt,
+              multText: isEmpty ? "--" : `${mult.toFixed(2)}x`
+            }, true);
+          } else {
+            recordCycleRoundIfMissing(rId);
+          }
+        } catch (_) {
+          recordCycleRoundIfMissing(rId);
+        }
+      }
+
+      const curClock = getClockSnapshot();
+      for (let rId = Math.max(1, curClock.displayRound - 10); rId < curClock.displayRound; rId++) {
+        recordCycleRoundIfMissing(rId);
+      }
+
+      renderHistory();
+
+      if (newestSettled > lastKnownSettledRid) {
+        lastKnownSettledRid = newestSettled;
+        await refreshLeaderboards();
+      }
+    }
+
+    async function syncChainState(verbose = false) {
+      if (isSyncing || !isValidContractConfigured()) return;
+      isSyncing = true;
+      try {
+        const { arena, token } = getReadContracts();
+        const [ridBig, rolloverBig, burnedBig] = await Promise.all([
+          arena.currentRoundId(),
+          arena.rolloverPool(),
+          arena.totalBurned()
+        ]);
+
+        const rid = Number(ridBig);
+        const prevChainRound = chainRoundNumber;
+        chainRoundNumber = rid;
+        if (rid !== prevChainRound) {
+          clearDisplayedRoundOutcome();
+        }
+
+        rolloverPool = weiToAgcNum(rolloverBig);
+        totalBurned = weiToAgcNum(burnedBig);
+
+        const [startBig, curInfo] = await Promise.all([
+          arena.roundStartTime(ridBig).catch(() => 0n),
+          arena.rounds(ridBig)
+        ]);
+
+        const parsedStart = Number(startBig);
+        if (parsedStart > 0) {
+          roundStartSec = parsedStart;
+        } else if (!roundStartSec) {
+          roundStartSec = Math.floor(Date.now() / 1000) - (Math.floor(Date.now() / 1000) % ROUND_SECONDS);
+        }
+
+        playerBets = weiToAgcNum(curInfo.playerPool);
+        bankerBets = weiToAgcNum(curInfo.bankerPool);
+        tieBets = weiToAgcNum(curInfo.tiePool);
+        roundSettled = Boolean(curInfo.settled);
+        chainCurrentOutcome = Number(curInfo.outcome) || null;
+        chainCurrentEmpty = Boolean(curInfo.isEmpty);
+
+        const clockNow = getClockSnapshot();
+        roundNumber = clockNow.displayRound;
+        if (!clockNow.bettingOpen && roundSettled && roundNumber === chainRoundNumber) {
+          setDisplayedRoundOutcome(rid, chainCurrentOutcome || deterministicOutcomeForRound(rid), chainCurrentEmpty);
+        }
+
+        if (userAddress) {
+          const [balBig, gBalBig, my1Big, my2Big, my3Big] = await Promise.all([
+            token.balanceOf(userAddress),
+            arena.gameBalance(userAddress),
+            arena.userBets(ridBig, userAddress, 1),
+            arena.userBets(ridBig, userAddress, 2),
+            arena.userBets(ridBig, userAddress, 3)
+          ]);
+          walletAgcBalance = weiToAgcNum(balBig);
+          myGameBalance = weiToAgcNum(gBalBig);
+          myBets = {
+            PLAYER: weiToAgcNum(my1Big),
+            BANKER: weiToAgcNum(my2Big),
+            TIE: weiToAgcNum(my3Big)
+          };
+        } else {
+          walletAgcBalance = 0;
+          myGameBalance = 0;
+          myBets = { PLAYER: 0, BANKER: 0, TIE: 0 };
+        }
+
+        await syncHistory(rid);
+        updateTableUI();
+        if (verbose) {
+          log(
+            currentLang === "en"
+              ? `Synced chain state: Round #${rid}, Rollover ${fmtNum(rolloverPool)} AGC, Burned ${fmtNum(totalBurned)} AGC.`
+              : `已同步链上状态：当前局 #${rid}，滚存 ${fmtNum(rolloverPool)} AGC，累计销毁 ${fmtNum(totalBurned)} AGC。`
+          );
+        }
+      } catch (err) {
+        log((currentLang === "en" ? "Failed to sync chain state: " : "同步链上数据失败：") + (err.shortMessage || err.message));
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function donateToRollover() {
+      if (!ensureArenaReady()) return;
+      const amt = Number(document.getElementById("sponsorAmountSelect").value);
+      if (amt > myGameBalance) {
+        return alert(currentLang === "en" ? "Insufficient in-game balance. Deposit AGC first." : "场内余额不足，请先充值 AGC 到场内余额后再注资。");
+      }
+      const confirmMsg = currentLang === "en"
+        ? `Rollover Top-Up Preview:\nTransfer ${fmtNum(amt)} AGC from in-game balance to rolloverPool.\nFunds boost future payout depth and the daily Top 10 pool; non-refundable. Continue?`
+        : `志愿者加池预览：\n从场内余额划转 ${fmtNum(amt)} AGC 至滚存池 (rolloverPool)\n资金将抬高后续牌局奖金封顶与每日 Top 10 榜池，不会退回个人。确认继续？`;
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        const weiAmt = ethers.parseUnits(String(amt), 18);
+        const arenaContract = new ethers.Contract(ARENA_CONTRACT_ADDRESS, ARENA_ABI, signer);
+        log(currentLang === "en" ? `Funding rollover pool with ${fmtNum(amt)} AGC...` : `正在从场内余额向滚存池注资 ${fmtNum(amt)} AGC...`);
+        const tx = await arenaContract.donateRollover(weiAmt);
+        await tx.wait();
+        log(
+          currentLang === "en"
+            ? `Volunteer ${shortAddr(userAddress)} added +${fmtNum(amt)} AGC to rollover. TX: ${tx.hash}`
+            : `💙 志愿者 ${shortAddr(userAddress)} 实盘加池 +${fmtNum(amt)} AGC，TX: ${tx.hash}`
+        );
+        await syncChainState(false);
+        await refreshLeaderboards();
+      } catch (err) {
+        log((currentLang === "en" ? "Rollover top-up failed: " : "志愿者加池失败：") + (err.shortMessage || err.message));
+      }
+    }
+
+    async function submitBet() {
+      const snap = getClockSnapshot();
+      if (!snap.bettingOpen) {
+        return alert(currentLang === "en" ? "Betting is locked for this round (75s lock)." : "当前已过 75s 封盘时间，请稍候进入下一局开放下注。");
+      }
+      if (!ensureArenaReady()) return;
+
+      const amt = selectedStake;
+      const side = selectedSide;
+      if (amt > myGameBalance) {
+        return alert(currentLang === "en" ? "Insufficient in-game balance. Deposit AGC first." : "场内可用余额不足，请先在顶部输入框充值 AGC 到场内余额。");
+      }
+
+      const nextUserTotal = getMyTotalRoundBet() + amt;
+      if (nextUserTotal > maxPerRoundPerUser) {
+        return alert(
+          currentLang === "en"
+            ? `Max total bet per user per round is ${fmtNum(maxPerRoundPerUser)} AGC.`
+            : `单局单人各向累计下注上限为 ${fmtNum(maxPerRoundPerUser)} AGC。`
+        );
+      }
+
+      try {
+        playChipSfx();
+        const weiAmt = ethers.parseUnits(String(amt), 18);
+        const arenaContract = new ethers.Contract(ARENA_CONTRACT_ADDRESS, ARENA_ABI, signer);
+
+        log(
+          currentLang === "en"
+            ? `[Round #${roundNumber}] Placing ${sideLabel(side)} ${fmtNum(amt)} AGC...`
+            : `[Round #${roundNumber}] 正在使用场内余额下注 ${sideLabel(side)} ${fmtNum(amt)} AGC...`
+        );
+        const tx = await arenaContract.placeBet(SIDE_ENUM[side], weiAmt);
+        await tx.wait();
+
+        log(
+          currentLang === "en"
+            ? `[Round #${roundNumber}] Bet confirmed: +${fmtNum(amt)} AGC (${sideLabel(side)}). TX: ${tx.hash}`
+            : `[Round #${roundNumber}] 下注成功 +${fmtNum(amt)} AGC（${sideLabel(side)}），TX: ${tx.hash}`
+        );
+        await syncChainState(false);
+        await refreshLeaderboards();
+        pulseMyBetBanner();
+      } catch (err) {
+        log((currentLang === "en" ? "Bet failed: " : "下注失败：") + (err.shortMessage || err.message));
+      }
+    }
+
+    function copyAgentSpec() {
+      navigator.clipboard?.writeText(document.getElementById("agentSpecBox").textContent);
+      log(t("copiedMsg"));
+    }
+
+    roundStartSec = Math.floor(Date.now() / 1000) - (Math.floor(Date.now() / 1000) % ROUND_SECONDS);
+
+    setInterval(() => {
+      updateTableUI();
+    }, 1000);
+
+    setInterval(() => {
+      syncChainState(false);
+    }, 15000);
+
+    applyStaticTranslations();
+    if (bgmCustomUrl) {
+      bgmAudio.src = bgmCustomUrl;
+    }
+    syncBgmUiState();
+    clearDisplayedRoundOutcome();
+    renderTableCards(true, 0);
+    renderDailyLeaderboard();
+    renderHistory();
+    syncChainState(true);
+    refreshLeaderboards();
+    log(t("initMsg"));
+  </script>
+</body>
+</html>
